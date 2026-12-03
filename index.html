@@ -151,10 +151,22 @@ a:hover{color:#9C4322}
 .mbar a{flex:1}
 .nm{padding-bottom:84px}
 }
+/* Reduce Motion: same intro, as a gentle fade — no jumping, zooming or sliding */
 @media (prefers-reduced-motion: reduce){
-.intro{display:none}
-.nm *,.nm *::before,.nm *::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
+@keyframes pop{0%{opacity:0}100%{opacity:1}}
+@keyframes njump{0%{opacity:0}100%{opacity:1}}
+@keyframes recoil{0%,100%{transform:none}}
+@keyframes dot{0%{opacity:0}100%{opacity:1}}
+@keyframes wordIn{0%{opacity:0}100%{opacity:1}}
+@keyframes rule{0%{opacity:0;transform:scaleX(1)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes introOut{0%{opacity:1}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes innerOut{to{opacity:0}}
+@keyframes heroZoom{from{transform:none}to{transform:none}}
+@keyframes rise{from{opacity:0;transform:none}to{opacity:1;transform:none}}
+@keyframes fadeDown{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0}to{opacity:1}}
 .mq-track{animation:none}
+.nm *,.nm *::before,.nm *::after{transition-duration:.01ms !important}
 }
 </style>
 </head>
