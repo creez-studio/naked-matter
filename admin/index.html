@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editor — naked matter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2315120F'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%23EEE8DF'%3En.%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#15120F;--bone:#EEE8DF;--paper:#F7F3ED;--line:rgba(21,18,15,.16);--muted:#5E564D;--clay:#9C4322;--clay-l:#D7774F;--ok:#2F6B3A;--err:#A3261B}
+html,body{margin:0;background:var(--bone);color:var(--ink);font:15px/1.5 'Instrument Sans','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.serif{font-family:'DM Serif Display','Times New Roman',Georgia,serif;font-weight:400}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+[hidden]{display:none !important}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:500;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.btn:hover{background:var(--ink);color:var(--bone)}
+.btn.primary{background:var(--ink);color:var(--bone)}
+.btn.primary:hover{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn.clay{background:var(--clay-l);border-color:var(--clay-l);color:var(--ink)}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{border-color:rgba(163,38,27,.45);color:var(--err)}
+.btn.danger:hover{background:var(--err);border-color:var(--err);color:#fff}
+.btn.sm{min-height:36px;padding:0 13px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ic{width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ic:hover:not(:disabled){background:var(--ink);color:var(--bone)}
+.ic:disabled{opacity:.3;cursor:not-allowed}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:32px 20px}
+.login-box{width:min(560px,100%);display:flex;flex-direction:column;gap:22px}
+.wm{font-size:44px;line-height:.82;letter-spacing:-.04em;margin:0}
+.login h1{font-size:34px;line-height:1.05;margin:0}
+.steps{margin:0;padding:18px 20px 18px 38px;background:var(--paper);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.steps a{color:var(--clay)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.err-msg{color:var(--err);font-size:14px;margin:0}
+
+/* fields */
+.f{display:flex;flex-direction:column;gap:6px}
+.f>span{font-size:13px;font-weight:500}
+.f>small{font-size:12px;color:var(--muted)}
+.f input[type=text],.f input[type=password],.f textarea,.f select{width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.f textarea{min-height:120px;resize:vertical;line-height:1.55}
+.f input:focus,.f textarea:focus{border-color:var(--ink);outline:none}
+.check{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.prefix{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.prefix span{padding:0 4px 0 14px;color:var(--muted);font-size:13px;white-space:nowrap}
+.prefix input{border:0 !important;padding-left:2px !important}
+
+/* app */
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px clamp(16px,3vw,32px);background:rgba(238,232,223,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-l{display:flex;align-items:center;gap:16px;min-width:0}
+.top .wm{font-size:24px}
+.tag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#status{font-size:13px;color:var(--muted)}
+#dirty{font-size:13px;color:var(--clay);display:inline-flex;align-items:center;gap:6px}
+#dirty::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--clay)}
+.demo-bar{background:var(--ink);color:var(--bone);text-align:center;font-size:13px;padding:8px 16px}
+.layout{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px;padding:28px clamp(16px,3vw,32px) 80px;max-width:1440px;margin:0 auto}
+.side{flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;gap:10px;position:sticky;top:96px}
+.side h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 0;font-weight:500}
+.nav-item,.wl-item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
+.nav-item:hover,.wl-item:hover{background:var(--paper)}
+.nav-item.on,.wl-item.on{background:#fff;border-color:var(--line)}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.wl li{display:flex;align-items:center;gap:4px}
+.wl-item img,.wl-item .ph0,.nav-item .ph0{width:52px;height:40px;object-fit:cover;border-radius:6px;background:#d9d1c5;flex:none}
+.wl-text{display:flex;flex-direction:column;min-width:0}
+.wl-title{font-family:'DM Serif Display',Georgia,serif;font-size:19px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-sub{font-size:12px;color:var(--muted)}
+.wl-move{display:flex;flex-direction:column;gap:2px}
+.wl-move .ic{width:30px;height:26px;border-radius:8px}
+main#editor{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.ed-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.ed-head h1{font-size:clamp(36px,4.4vw,56px);line-height:.95;letter-spacing:-.03em;margin:4px 0 0;overflow-wrap:anywhere}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:18px}
+.card h2{font-size:26px;margin:0;line-height:1.1}
+.card .hint{margin:-8px 0 0;font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.layouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.lay{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.lay input{position:absolute;opacity:0;pointer-events:none}
+.lay:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.lay:has(input:focus-visible){outline:2px solid var(--clay);outline-offset:2px}
+.lay b{font-weight:600;font-size:14px}
+.lay small{font-size:12px;color:var(--muted);line-height:1.4}
+.mini{height:64px;border-radius:8px;display:grid;gap:3px;padding:6px}
+.mini i{display:block;border-radius:2px}
+.mini.gallery{background:#15120F;grid-template-columns:2fr 1fr}.mini.gallery i{background:#6d6257}
+.mini.side{background:#E4DCD0;grid-template-columns:1fr 2fr}.mini.side i:first-child{background:#15120F;height:8px;align-self:start;margin-top:6px}.mini.side i:last-child{background:#9c8f80}
+.mini.story{background:#6B2E18;grid-template-columns:1fr 1fr 1fr}.mini.story i:first-child{background:#EEE8DF;height:8px;align-self:start;margin-top:6px}.mini.story i{background:#a96a4e}
+.drop{border:1.5px dashed rgba(21,18,15,.3);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;transition:background .2s,border-color .2s}
+.drop.over{background:#fff;border-color:var(--clay)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
+.im{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.im-ph{position:relative;aspect-ratio:4/3;background:#d9d1c5}
+.im-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:8px;left:8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--ink);color:var(--bone)}
+.badge.new{left:auto;right:8px;background:var(--clay-l);color:var(--ink)}
+.im-body{padding:12px;display:flex;flex-direction:column;gap:10px}
+.im-body .f input{min-height:38px;padding:7px 10px;font-size:14px}
+.im-body .f>span{font-size:12px}
+.im-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.im-actions .sp{flex:1}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+.page-imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;max-width:min(560px,calc(100% - 32px));padding:14px 18px;border-radius:14px;background:var(--ink);color:var(--bone);font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);transition:opacity .25s,transform .25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--err);color:#fff}
+#toast.ok{background:var(--ok);color:#fff}
+.busy-cover{position:fixed;inset:0;z-index:40;background:rgba(238,232,223,.55);cursor:progress}
+@media (max-width:760px){.side{position:static;max-width:none}.top{position:static}}
+</style>
+</head>
+<body>
+
+<!-- ============ SIGN IN ============ -->
+<div id="login" class="login" hidden>
+  <form class="login-box" id="login-form" autocomplete="off">
+    <p class="wm serif">naked<br>matter.</p>
+    <h1 class="serif">Website editor</h1>
+    <p style="margin:0">Add works, change text and replace photos. When you publish, the website updates in about a minute.</p>
+    <ol class="steps">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › New fine-grained token</a> (signed in as <b>creez-studio</b>).</li>
+      <li>Name it <b>naked matter editor</b> and choose an expiry date.</li>
+      <li>Repository access: <b>Only select repositories</b> › <b>naked-matter</b>.</li>
+      <li>Permissions › Repository permissions › <b>Contents: Read and write</b>.</li>
+      <li>Generate the token, copy it, and paste it below.</li>
+    </ol>
+    <label class="f"><span>GitHub token</span>
+      <input type="password" id="token" spellcheck="false" autocapitalize="off" placeholder="github_pat_…" required>
+    </label>
+    <label class="check"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
+    <p class="err-msg" id="login-err" role="alert" hidden></p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button class="btn primary" type="submit" id="login-btn">Sign in</button>
+      <button class="btn ghost" type="button" id="demo-btn">Look around first (nothing is saved)</button>
+    </div>
+    <p class="note">Your token stays in this browser and is only sent to GitHub. Only use the editor on your own devices.</p>
+  </form>
+</div>
+
+<!-- ============ EDITOR ============ -->
+<div id="app" hidden>
+  <div class="demo-bar" id="demo-bar" hidden>Demo mode — you can try everything, but nothing is saved or published.</div>
+  <header class="top">
+    <div class="top-l">
+      <a class="wm serif" href="../" target="_blank" rel="noopener" style="text-decoration:none" aria-label="Open the website">naked<br>matter.</a>
+      <span class="tag">Editor</span>
+      <span id="dirty" hidden>Unsaved changes</span>
+      <span id="status" aria-live="polite"></span>
+    </div>
+    <div class="top-r">
+      <a class="btn ghost sm" href="../" target="_blank" rel="noopener">View website</a>
+      <button class="btn ghost sm" type="button" id="backup-btn">Download backup</button>
+      <button class="btn ghost sm" type="button" id="signout-btn">Sign out</button>
+      <button class="btn primary" type="button" id="save">Save &amp; publish</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="side" aria-label="Sections">
+      <button type="button" class="nav-item" id="nav-page" data-sel="page"><span class="ph0"></span><span class="wl-text"><span class="wl-title">Page photos</span><span class="wl-sub">Hero and studio photo</span></span></button>
+      <h3>Works</h3>
+      <ol class="wl" id="work-list"></ol>
+      <button type="button" class="btn" id="add-work" style="margin-top:6px">+ Add a work</button>
+    </aside>
+    <main id="editor"></main>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="busy-cover" id="busy" hidden></div>
+<script src="admin.js"></script>
+</body>
+</html>

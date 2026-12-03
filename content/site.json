@@ -1,0 +1,85 @@
+{
+  "heroImage": {
+    "src": "images/ram-aerial.jpg",
+    "alt": "ram earth at night: lit pavilions with green pitched roofs among palm trees"
+  },
+  "studioImage": {
+    "src": "images/ram-roof.jpg",
+    "alt": "Green metal roofs of ram earth under tall trees",
+    "caption": "ram earth — roofs under the canopy"
+  },
+  "works": [
+    {
+      "id": "ram-earth",
+      "title": "ram earth",
+      "summary": "House under the canopy",
+      "place": "Kanhangad, Kasaragod",
+      "matter": "Stone, brick, timber, cane",
+      "layout": "gallery",
+      "headline": "",
+      "description": "A house that sits low under an old canopy. Stone and brick walls, timber shutters and a green roof open onto courtyards, so the day moves through every room.",
+      "closing": "",
+      "hidden": false,
+      "images": [
+        { "src": "images/ram-tree.jpg", "caption": "Approach, under the canopy", "alt": "ram earth seen through the trees: brick wall, jali screen and green roof" },
+        { "src": "images/ram-corridor.jpg", "caption": "Corridor of stone and shade", "alt": "Long corridor between a stone wall and glazed openings" },
+        { "src": "images/ram-moongate.jpg", "caption": "A round opening in the stone", "alt": "A round opening cut through a stone wall" },
+        { "src": "images/ram-courtyard.jpg", "caption": "Living space opened to the garden", "alt": "Double-height living space opening onto a planted courtyard" },
+        { "src": "images/ram-chairs.jpg", "caption": "Cane, timber, courtyard light", "alt": "Cane chairs facing a courtyard and a brick jali wall" },
+        { "src": "images/ram-timber.jpg", "caption": "Timber shutters, filtered sun", "alt": "Timber shutters and chair in warm filtered sunlight" },
+        { "src": "images/ram-night.jpg", "caption": "After dark", "alt": "The entrance at night: stone wall, clay pots and a lit gable", "cover": true }
+      ]
+    },
+    {
+      "id": "mele-kudi",
+      "title": "mele kudi",
+      "summary": "Cottages on a green slope",
+      "place": "Kerala",
+      "matter": "",
+      "layout": "side",
+      "headline": "",
+      "description": "Cottages stepping down a green hillside — low pitched roofs, deep verandas and warm red walls set into the slope and the forest around it.",
+      "closing": "",
+      "hidden": false,
+      "images": [
+        { "src": "images/melekudi-1.jpg", "caption": "", "alt": "mele kudi cottages with red roofs on a green slope", "cover": true },
+        { "src": "images/melekudi-night.jpg", "caption": "", "alt": "mele kudi at night, a car parked under a carport" },
+        { "src": "images/melekudi-hill.jpg", "caption": "", "alt": "Cottages seen from below across a grassy hill" }
+      ]
+    },
+    {
+      "id": "reuse",
+      "title": "110-year-old laterite",
+      "summary": "Reuse, on site",
+      "place": "Kanhangad, Kasaragod",
+      "matter": "",
+      "layout": "story",
+      "headline": "Why build new when the old still works?",
+      "description": "On this site we are reusing 110-year-old laterite. The old blocks are cleaned, stacked and laid again, so the new walls carry the memory of the old.",
+      "closing": "This story doesn’t end with one building.",
+      "hidden": false,
+      "images": [
+        { "src": "images/laterite-old.jpg", "caption": "Can a wall tell a story?", "alt": "Stacks of salvaged laterite blocks under coconut palms" },
+        { "src": "images/laterite-stack.jpg", "caption": "Reusing 110-year-old laterite.", "alt": "A mason laying reused laterite blocks on a new plinth" },
+        { "src": "images/wall-story.jpg", "caption": "Maybe sustainability begins with remembering what we already have.", "alt": "A laterite wall rising with timber door frames" },
+        { "src": "images/laterite-wall.jpg", "caption": "We choose to build with memory.", "alt": "Finished courses of reused laterite with palms behind", "cover": true }
+      ]
+    },
+    {
+      "id": "matter-in-its-naked-form",
+      "title": "matter in its naked form",
+      "summary": "Stone masonry, by hand",
+      "place": "Kasaragod, Kerala",
+      "matter": "Laterite stone",
+      "layout": "side",
+      "headline": "",
+      "description": "Stone by stone, placed by hand, with patience and craft. Laterite laid as it is — just matter, time, and human hands.",
+      "closing": "",
+      "hidden": false,
+      "images": [
+        { "src": "images/stone-hands.jpg", "caption": "Stone placed by hand", "alt": "Two masons placing laterite stones into a wall", "cover": true },
+        { "src": "images/stone-wall.jpg", "caption": "Just matter, time, and human hands", "alt": "Random-rubble laterite wall below brick courses and a concrete beam" }
+      ]
+    }
+  ]
+}

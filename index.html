@@ -96,7 +96,7 @@ a:hover{color:#9C4322}
 @supports (animation-timeline: view()){
 .ph img{scale:1.14;animation:px linear both;animation-timeline:view()}
 .ph{animation:clipIn linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
-.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
 }
 @keyframes px{from{translate:0 -6%}to{translate:0 6%}}
 @keyframes clipIn{from{clip-path:inset(14% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
@@ -105,7 +105,7 @@ a:hover{color:#9C4322}
 
 /* ---------- gallery grid ---------- */
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 16px}
-.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}
+.c12{grid-column:span 12}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}
 .hA{height:clamp(320px,42vw,620px)}.hB{height:clamp(300px,36vw,520px)}.hC{height:clamp(280px,30vw,440px)}
 
 /* ---------- work index ---------- */
@@ -163,15 +163,14 @@ a:hover{color:#9C4322}
 <!-- =============== HERO + INTRO =============== -->
 
 <section class="hero dark" aria-label="naked matter — introduction">
-  <img class="hero-img hd" src="images/ram-aerial.jpg" alt="ram earth at night: lit pavilions with green pitched roofs among palm trees">
+  <img id="hero-img" class="hero-img hd" src="images/ram-aerial.jpg" alt="ram earth at night: lit pavilions with green pitched roofs among palm trees">
   <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21,18,15,.6) 0%, rgba(21,18,15,.08) 24%, rgba(21,18,15,.22) 42%, rgba(21,18,15,.82) 70%, rgba(21,18,15,.94) 100%)"></div>
 
   <nav class="nav-in hd" aria-label="Main" style="position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px clamp(20px, 4vw, 56px)">
     <a href="#top" class="serif" aria-label="naked matter, back to top" style="font-size: 27px; line-height: .8; letter-spacing: -.035em; color: #EEE8DF">naked<br>matter.</a>
     <div class="nav-links">
       <a href="#work">Work</a>
-      <a href="#ram-earth">ram earth</a>
-      <a href="#reuse">Reuse</a>
+      <a href="#studio">Studio</a>
       <a href="#craft">Craft</a>
       <a href="#contact">Contact</a>
     </div>
@@ -232,7 +231,7 @@ a:hover{color:#9C4322}
 <!-- =============== 01 STUDIO =============== -->
 <section id="studio" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px) 0">
   <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 32px 64px">
-    <p class="eyebrow" style="flex: 1 1 180px; max-width: 220px; margin: 10px 0 0; color: #5E564D">( 01 ) Studio</p>
+    <p class="eyebrow" data-label="Studio" style="flex: 1 1 180px; max-width: 220px; margin: 10px 0 0; color: #5E564D">( 01 ) Studio</p>
     <div style="flex: 999 1 560px; min-width: 0">
       <p class="serif rv" style="margin: 0; font-size: clamp(34px, 4.3vw, 64px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance">Architecture with nothing to hide. We strip a building back to its matter — laterite, stone, timber and light — and shape it around the way you live.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 28px 64px; margin-top: 56px; align-items: flex-start">
@@ -243,9 +242,9 @@ a:hover{color:#9C4322}
   </div>
   <figure style="max-width: 1328px; margin: clamp(64px, 8vw, 112px) auto 0">
     <div class="ph" style="height: clamp(300px, 44vw, 640px)">
-      <img src="images/ram-roof.jpg" alt="Green metal roofs of ram earth under tall trees">
+      <img id="studio-img" src="images/ram-roof.jpg" alt="Green metal roofs of ram earth under tall trees">
     </div>
-    <figcaption class="cap" style="color: #5E564D"><span>ram earth</span><span>—</span><span>roofs under the canopy</span></figcaption>
+    <figcaption id="studio-cap" class="cap" style="color: #5E564D"><span>ram earth — roofs under the canopy</span></figcaption>
   </figure>
 </section>
 
@@ -254,152 +253,24 @@ a:hover{color:#9C4322}
   <div style="max-width: 1328px; margin: 0 auto">
     <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 48px; margin-bottom: 40px">
       <div style="display: flex; flex-direction: column; gap: 18px">
-        <p class="eyebrow" style="margin: 0; color: #5E564D">( 02 ) Selected work</p>
+        <p class="eyebrow" data-label="Selected work" style="margin: 0; color: #5E564D">( 02 ) Selected work</p>
         <h2 class="serif" style="margin: 0; font-size: clamp(48px, 6vw, 92px); line-height: .95; letter-spacing: -.03em">Work</h2>
       </div>
       <p style="margin: 0; max-width: 340px; font-size: 15px; line-height: 1.6; color: #4A433B">Houses, retreats and walls — each one built from what was already there.</p>
     </div>
-    <div>
-      <a class="row" href="#ram-earth">
-        <span style="font-size: 13px; color: #5E564D">01</span>
-        <span><span class="serif nm-name">ram earth</span><span class="meta-m">House under the canopy · Kanhangad</span></span>
-        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">House under the canopy<br>Kanhangad, Kasaragod</span>
-        <span class="thumb"><img src="images/ram-night.jpg" alt=""></span>
-        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-      </a>
-      <a class="row" href="#mele-kudi">
-        <span style="font-size: 13px; color: #5E564D">02</span>
-        <span><span class="serif nm-name">mele kudi</span><span class="meta-m">Cottages on a green slope</span></span>
-        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">Cottages on a green slope<br>Kerala</span>
-        <span class="thumb"><img src="images/melekudi-1.jpg" alt=""></span>
-        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-      </a>
-      <a class="row" href="#reuse">
-        <span style="font-size: 13px; color: #5E564D">03</span>
-        <span><span class="serif nm-name">110-year-old laterite</span><span class="meta-m">Reuse, on site · Kanhangad</span></span>
-        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">Reuse, on site<br>Kanhangad, Kasaragod</span>
-        <span class="thumb"><img src="images/laterite-wall.jpg" alt=""></span>
-        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-      </a>
-      <a class="row" href="#craft">
-        <span style="font-size: 13px; color: #5E564D">04</span>
-        <span><span class="serif nm-name">matter in its naked form</span><span class="meta-m">Stone masonry, by hand · Kasaragod</span></span>
-        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">Stone masonry, by hand<br>Kasaragod, Kerala</span>
-        <span class="thumb"><img src="images/stone-hands.jpg" alt=""></span>
-        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-      </a>
-    </div>
+    <div id="work-rows" aria-live="polite"></div>
   </div>
 </section>
 
-<!-- =============== 03 RAM EARTH =============== -->
-<section id="ram-earth" class="dark" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
-  <div style="max-width: 1328px; margin: 0 auto">
-    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 64px; margin-bottom: clamp(48px, 6vw, 88px)">
-      <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
-        <p class="eyebrow" style="margin: 0; color: #A59C90">( 03 ) Project 01</p>
-        <h2 class="serif rv" style="margin: 0; font-size: clamp(72px, 11vw, 168px); line-height: .82; letter-spacing: -.045em">ram earth<span style="color: #D7774F">.</span></h2>
-      </div>
-      <div style="flex: 0 1 420px; display: flex; flex-direction: column; gap: 24px">
-        <p style="margin: 0; font-size: 17px; line-height: 1.65; color: #D3CABE">A house that sits low under an old canopy. Stone and brick walls, timber shutters and a green roof open onto courtyards, so the day moves through every room.</p>
-        <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; font-size: 14px">
-          <dt style="color: #A59C90">Place</dt><dd style="margin: 0">Kanhangad, Kasaragod</dd>
-          <dt style="color: #A59C90">Matter</dt><dd style="margin: 0">Stone, brick, timber, cane</dd>
-        </dl>
-      </div>
-    </div>
+<!-- =============== PROJECTS (drawn from content/site.json) =============== -->
+<div id="projects"></div>
 
-    <div class="g12">
-      <figure class="c8" style="margin: 0">
-        <div class="ph hA"><img src="images/ram-tree.jpg" alt="ram earth seen through the trees: brick wall, jali screen and green roof"></div>
-        <figcaption class="cap" style="color: #A59C90"><span>01</span><span>Approach, under the canopy</span></figcaption>
-      </figure>
-      <figure class="c4" style="margin: 0">
-        <div class="ph hA"><img src="images/ram-corridor.jpg" alt="Long corridor between a stone wall and glazed openings"></div>
-        <figcaption class="cap" style="color: #A59C90"><span>02</span><span>Corridor of stone and shade</span></figcaption>
-      </figure>
-      <figure class="c5" style="margin: 0">
-        <div class="ph hB"><img src="images/ram-moongate.jpg" alt="A round opening cut through a stone wall"></div>
-        <figcaption class="cap" style="color: #A59C90"><span>03</span><span>A round opening in the stone</span></figcaption>
-      </figure>
-      <figure class="c7" style="margin: 0">
-        <div class="ph hB"><img src="images/ram-courtyard.jpg" alt="Double-height living space opening onto a planted courtyard"></div>
-        <figcaption class="cap" style="color: #A59C90"><span>04</span><span>Living space opened to the garden</span></figcaption>
-      </figure>
-      <figure class="c4" style="margin: 0">
-        <div class="ph hC"><img src="images/ram-chairs.jpg" alt="Cane chairs facing a courtyard and a brick jali wall"></div>
-        <figcaption class="cap" style="color: #A59C90"><span>05</span><span>Cane, timber, courtyard light</span></figcaption>
-      </figure>
-      <figure class="c4" style="margin: 0">
-        <div class="ph hC"><img src="images/ram-timber.jpg" alt="Timber shutters and chair in warm filtered sunlight"></div>
-        <figcaption class="cap" style="color: #A59C90"><span>06</span><span>Timber shutters, filtered sun</span></figcaption>
-      </figure>
-      <figure class="c4" style="margin: 0">
-        <div class="ph hC"><img src="images/ram-night.jpg" alt="The entrance at night: stone wall, clay pots and a lit gable"></div>
-        <figcaption class="cap" style="color: #A59C90"><span>07</span><span>After dark</span></figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- =============== 04 MELE KUDI =============== -->
-<section id="mele-kudi" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
-  <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
-    <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 40px">
-      <p class="eyebrow" style="margin: 0; color: #5E564D">( 04 ) Project 02</p>
-      <h2 class="serif" style="margin: 0; font-size: clamp(64px, 8vw, 128px); line-height: .84; letter-spacing: -.04em">mele<br>kudi<span style="color: #9C4322">.</span></h2>
-      <p style="margin: 0; max-width: 380px; font-size: 17px; line-height: 1.65; color: #4A433B">Cottages stepping down a green hillside — low pitched roofs, deep verandas and warm red walls set into the slope and the forest around it.</p>
-    </div>
-    <div style="flex: 2 1 560px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
-      <figure style="margin: 0; grid-column: 1 / -1">
-        <div class="ph" style="aspect-ratio: 16 / 10"><img src="images/melekudi-1.jpg" alt="mele kudi cottages with red roofs on a green slope"></div>
-      </figure>
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 4 / 3"><img src="images/melekudi-night.jpg" alt="mele kudi at night, a car parked under a carport"></div>
-      </figure>
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 4 / 3"><img src="images/melekudi-hill.jpg" alt="Cottages seen from below across a grassy hill"></div>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- =============== 05 REUSE =============== -->
-<section id="reuse" style="background: #6B2E18; color: #EEE8DF; padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
-  <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px 72px; align-items: flex-start">
-    <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 28px; position: sticky; top: 40px">
-      <p class="eyebrow" style="margin: 0; color: #E2C9B8">( 05 ) Reuse — Kanhangad, Kasaragod</p>
-      <h2 class="serif" style="margin: 0; font-size: clamp(44px, 5.4vw, 84px); line-height: .98; letter-spacing: -.025em; text-wrap: balance">Why build new when the old still works?</h2>
-      <p style="margin: 0; max-width: 420px; font-size: 17px; line-height: 1.65; color: #E2C9B8">On this site we are reusing 110-year-old laterite. The old blocks are cleaned, stacked and laid again, so the new walls carry the memory of the old.</p>
-    </div>
-    <div style="flex: 1.4 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 48px 20px">
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/laterite-old.jpg" alt="Stacks of salvaged laterite blocks under coconut palms"></div>
-        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">Can a wall tell a story?</figcaption>
-      </figure>
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/laterite-stack.jpg" alt="A mason laying reused laterite blocks on a new plinth"></div>
-        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">Reusing 110-year-old laterite.</figcaption>
-      </figure>
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/wall-story.jpg" alt="A laterite wall rising with timber door frames"></div>
-        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">Maybe sustainability begins with remembering what we already have.</figcaption>
-      </figure>
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/laterite-wall.jpg" alt="Finished courses of reused laterite with palms behind"></div>
-        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">We choose to build with memory.</figcaption>
-      </figure>
-    </div>
-  </div>
-  <p class="serif rv" style="max-width: 1100px; margin: clamp(88px, 10vw, 140px) auto 0; text-align: center; font-size: clamp(40px, 5.6vw, 88px); line-height: 1; letter-spacing: -.03em; text-wrap: balance">This story doesn’t end with one building.</p>
-</section>
-
-<!-- =============== 06 CRAFT =============== -->
+<!-- =============== CRAFT =============== -->
 <section id="craft" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
   <div style="max-width: 1328px; margin: 0 auto">
     <div style="display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-end; justify-content: space-between">
       <div style="display: flex; flex-direction: column; gap: 20px; flex: 1 1 520px">
-        <p class="eyebrow" style="margin: 0; color: #5E564D">( 06 ) Matter in its naked form</p>
+        <p class="eyebrow" data-label="How we work" style="margin: 0; color: #5E564D">How we work</p>
         <h2 class="serif rv" style="margin: 0; font-size: clamp(48px, 6.2vw, 96px); line-height: .95; letter-spacing: -.03em; text-wrap: balance">Stone by stone, placed by hand.</h2>
       </div>
       <p style="flex: 0 1 380px; margin: 0; font-size: 17px; line-height: 1.65; color: #4A433B">Patience and craft, on site in Kasaragod. Every wall is laid by the hands that know the stone.</p>
@@ -423,17 +294,7 @@ a:hover{color:#9C4322}
       </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; margin-top: clamp(56px, 7vw, 96px)">
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 5 / 6"><img src="images/stone-hands.jpg" alt="Two masons placing laterite stones into a wall"></div>
-        <figcaption class="cap" style="color: #5E564D"><span>Kasaragod, Kerala</span><span>—</span><span>stone placed by hand</span></figcaption>
-      </figure>
-      <figure style="margin: 0">
-        <div class="ph" style="aspect-ratio: 5 / 6"><img src="images/stone-wall.jpg" alt="Random-rubble laterite wall below brick courses and a concrete beam"></div>
-        <figcaption class="cap" style="color: #5E564D"><span>Just matter, time, and human hands</span></figcaption>
-      </figure>
     </div>
-  </div>
 </section>
 
 <!-- =============== MARQUEE =============== -->
@@ -450,7 +311,7 @@ a:hover{color:#9C4322}
 <section id="contact" class="dark" style="padding: clamp(72px, 9vw, 130px) clamp(20px, 4vw, 56px)">
   <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px 80px; align-items: flex-start">
     <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 28px">
-      <p class="eyebrow" style="margin: 0; color: #A59C90">( 07 ) Contact</p>
+      <p class="eyebrow" data-label="Contact" style="margin: 0; color: #A59C90">Contact</p>
       <h2 class="serif rv" style="margin: 0; font-size: clamp(52px, 6.6vw, 104px); line-height: .92; letter-spacing: -.035em; text-wrap: balance">Let’s talk about your space.</h2>
       <p style="margin: 0; max-width: 420px; font-size: 17px; line-height: 1.65; color: #D3CABE">Message us on WhatsApp, call, or write. Every project begins with a conversation about how you live.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -548,28 +409,6 @@ a:hover{color:#9C4322}
 </div>
 
 
-<script>
-(function(){
-  var root=document.querySelector('.nm');
-  var tpl=document.querySelector('.hero').outerHTML;
-  function bindSkip(){
-    var b=document.querySelector('[data-skip]');
-    if(b) b.addEventListener('click',function(){
-      root.classList.add('skipped');
-      var i=document.querySelector('.intro'); if(i) i.remove();
-    });
-  }
-  bindSkip();
-  var r=document.querySelector('[data-replay]');
-  if(r) r.addEventListener('click',function(){
-    window.scrollTo(0,0);
-    root.classList.remove('skipped');
-    var h=document.querySelector('.hero');
-    var t=document.createElement('div'); t.innerHTML=tpl;
-    h.replaceWith(t.firstElementChild);
-    bindSkip();
-  });
-})();
-</script>
+<script src="site.js"></script>
 </body>
 </html>
