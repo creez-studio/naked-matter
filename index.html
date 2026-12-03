@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>naked matter — art | architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="naked matter — art | architecture. It’s all about what you experience, your space, your life. Kasaragod, Kerala.">
+<meta name="theme-color" content="#15120F">
+<meta property="og:title" content="naked matter — art | architecture">
+<meta property="og:description" content="It’s all about what you experience, your space, your life.">
+<meta property="og:image" content="images/ram-aerial.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23EEE8DF'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%2315120F'%3En.%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#15120F}
+a{color:inherit;text-decoration:none}
+a:hover{color:#9C4322}
+.dark a:hover{color:#E08A62}
+.nm{font-family:'Instrument Sans','Helvetica Neue',Arial,sans-serif;color:#15120F;background:#EEE8DF;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+.serif{font-family:'DM Serif Display','Times New Roman',Georgia,serif;font-weight:400}
+.dark{background:#15120F;color:#EEE8DF}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.nm :focus-visible{outline:2px solid #E08A62;outline-offset:3px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-size:15px;font-weight:500;letter-spacing:.01em;transition:background .35s,color .35s,border-color .35s,transform .35s;white-space:nowrap}
+.btn svg{flex:none}
+.nm .btn-light{background:#EEE8DF;color:#15120F}
+.nm .btn-light:hover{background:#FFFFFF;color:#15120F}
+.nm .btn-ghost{border:1px solid rgba(238,232,223,.55);color:#EEE8DF}
+.nm .btn-ghost:hover{background:#EEE8DF;color:#15120F;border-color:#EEE8DF}
+.nm .btn-dark{background:#15120F;color:#EEE8DF}
+.nm .btn-dark:hover{background:#9C4322;color:#FFFFFF}
+.nm .btn-clay{background:#D7774F;color:#15120F}
+.nm .btn-clay:hover{background:#EEE8DF;color:#15120F}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;border:1px solid rgba(238,232,223,.45);transition:background .35s,color .35s}
+.nm .icon-btn:hover{background:#EEE8DF;color:#15120F}
+
+/* ---------- intro: matter. pops, aked pops, n jumps out of the m ---------- */
+.intro{position:absolute;inset:0;z-index:50;background:#EEE8DF;color:#15120F;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:introOut 1.15s cubic-bezier(.77,0,.18,1) 4.55s forwards}
+@keyframes introOut{0%{clip-path:inset(0 0 0 0)}99%{clip-path:inset(0 0 100% 0);visibility:visible}100%{clip-path:inset(0 0 100% 0);visibility:hidden}}
+.intro-inner{display:flex;flex-direction:column;align-items:center;animation:innerOut .75s cubic-bezier(.6,0,.4,1) 4.3s forwards}
+@keyframes innerOut{to{opacity:0;transform:translateY(-48px)}}
+.wm{font-size:clamp(68px,13vw,184px);line-height:.8;letter-spacing:-.04em;white-space:nowrap;margin:0}
+.wm .ln{display:block;position:relative}
+.wm .ch{display:inline-block;transform-origin:50% 100%}
+.pop{opacity:0;animation:pop .8s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{0%{opacity:0;transform:translateY(.38em) scale(.35)}55%{opacity:1}100%{opacity:1;transform:none}}
+.m-recoil{opacity:0;animation:pop .8s cubic-bezier(.34,1.56,.64,1) .3s both,recoil .6s ease-out 1.64s}
+@keyframes recoil{0%{transform:none}25%{transform:scale(1.05,.86)}65%{transform:scale(.99,1.03)}100%{transform:none}}
+.n-jump{opacity:0;animation:njump 1s linear 1.6s both}
+@keyframes njump{
+0%{opacity:0;transform:translateY(.8em)}
+1%{opacity:1;transform:translateY(.8em);animation-timing-function:cubic-bezier(.15,.7,.3,1)}
+42%{opacity:1;transform:translateY(-.36em) scale(.94,1.1);animation-timing-function:cubic-bezier(.6,0,.85,.5)}
+66%{opacity:1;transform:translateY(0) scale(1.12,.84);animation-timing-function:cubic-bezier(.3,.6,.4,1)}
+82%{opacity:1;transform:translateY(-.035em) scale(.97,1.04)}
+100%{opacity:1;transform:none}}
+.dot-drop{opacity:0;animation:dot .75s linear 2.62s both}
+@keyframes dot{0%{opacity:0;transform:translateY(-1.3em);animation-timing-function:cubic-bezier(.55,0,1,.45)}35%{opacity:.25}50%{opacity:1}55%{opacity:1;transform:translateY(0) scale(1.3,.72);animation-timing-function:cubic-bezier(0,.55,.45,1)}75%{transform:translateY(-.1em) scale(.94,1.06)}100%{opacity:1;transform:none}}
+.rule{display:block;width:min(240px,40vw);height:1px;background:#15120F;transform:scaleX(0);animation:rule .9s cubic-bezier(.7,0,.2,1) 2.85s forwards;margin:40px 0 24px}
+@keyframes rule{to{transform:scaleX(1)}}
+.sub{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.2em .3em;font-size:clamp(16px,1.7vw,22px);color:#3D362F;max-width:30em;text-align:center;margin:0;line-height:1.35}
+.sub .w{display:inline-block;opacity:0;animation:wordIn .95s cubic-bezier(.2,.8,.2,1) both}
+.sub .em{font-family:'DM Serif Display','Times New Roman',Georgia,serif;font-style:italic;font-size:1.18em;color:#9C4322}
+@keyframes wordIn{0%{opacity:0;transform:translateY(.75em);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
+.intro-foot{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5E564D;opacity:0;animation:fadeIn .8s ease 3.7s forwards}
+.skip{position:absolute;top:20px;right:20px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(21,18,15,.25);background:transparent;color:#15120F;font:500 13px/1 'Instrument Sans',Arial,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:0;animation:fadeIn .6s ease .6s forwards}
+.skip:hover{background:#15120F;color:#EEE8DF}
+@keyframes fadeIn{to{opacity:1}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:860px;overflow:hidden;display:flex;flex-direction:column}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:heroZoom 2.6s cubic-bezier(.2,.7,.2,1) 4.6s both}
+@keyframes heroZoom{from{transform:scale(1.18)}to{transform:scale(1)}}
+.nav-in{animation:fadeDown .9s cubic-bezier(.2,.8,.2,1) 5.25s both}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+.gw{font-size:clamp(84px,15vw,232px);line-height:.8;letter-spacing:-.045em;margin:0}
+.gw .ln{display:block;overflow:hidden;padding:.2em .04em .06em 0;margin:-.2em 0 -.06em}
+.rise{display:inline-block;animation:rise 1.15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{transform:translateY(112%)}to{transform:none}}
+.up{animation:fadeUp 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.nav-links{display:flex;gap:30px;font-size:14px;letter-spacing:.02em}
+.nav-links a{position:relative;padding:12px 0}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.nav-links a:hover::after{transform:scaleX(1);transform-origin:left}
+.skipped .hd{animation-delay:0s !important}
+.skipped .intro{display:none}
+
+/* ---------- images ---------- */
+.ph{position:relative;overflow:hidden;background:#2A241F;margin:0}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+@supports (animation-timeline: view()){
+@media (prefers-reduced-motion: no-preference){
+.ph img{scale:1.14;animation:px linear both;animation-timeline:view()}
+.ph{animation:clipIn linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
+.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+}}
+@keyframes px{from{translate:0 -6%}to{translate:0 6%}}
+@keyframes clipIn{from{clip-path:inset(14% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rv{from{opacity:0;transform:translateY(56px)}to{opacity:1;transform:none}}
+.cap{font-size:13px;line-height:1.5;margin-top:12px;display:flex;gap:12px}
+
+/* ---------- gallery grid ---------- */
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 16px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}
+.hA{height:clamp(320px,42vw,620px)}.hB{height:clamp(300px,36vw,520px)}.hC{height:clamp(280px,30vw,440px)}
+
+/* ---------- work index ---------- */
+.row{display:grid;grid-template-columns:64px minmax(0,1.25fr) minmax(0,1fr) 176px 40px;align-items:center;gap:24px;padding:26px 0;border-top:1px solid rgba(21,18,15,.2);transition:background .4s}
+.row:last-child{border-bottom:1px solid rgba(21,18,15,.2)}
+.nm .row:hover{color:#15120F}
+.row .nm-name{display:block;font-size:clamp(34px,4vw,56px);line-height:1;letter-spacing:-.02em;transition:transform .5s cubic-bezier(.2,.8,.2,1),color .4s}
+.row:hover .nm-name{transform:translateX(14px);color:#9C4322}
+.row .meta-m{display:none}
+.thumb{display:block;height:116px;overflow:hidden;clip-path:inset(50% 0 50% 0);transition:clip-path .65s cubic-bezier(.7,0,.2,1)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.25);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.row:hover .thumb,.row:focus-visible .thumb{clip-path:inset(0 0 0 0)}
+.row:hover .thumb img,.row:focus-visible .thumb img{transform:scale(1)}
+.row .arrow{display:flex;justify-content:flex-end;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.row:hover .arrow{transform:rotate(45deg)}
+@media (hover: none){.thumb{clip-path:none}.thumb img{transform:none}}
+
+/* ---------- marquee ---------- */
+.mq{overflow:hidden;white-space:nowrap;border-top:1px solid rgba(238,232,223,.15);border-bottom:1px solid rgba(238,232,223,.15)}
+.mq-track{display:inline-flex;animation:mq 40s linear infinite}
+.mq-track span{padding-right:.5em}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- contact ---------- */
+.crow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding:26px 0;border-top:1px solid rgba(238,232,223,.18)}
+.crow:last-child{border-bottom:1px solid rgba(238,232,223,.18)}
+.cval{font-size:clamp(22px,2.4vw,32px);line-height:1.15;overflow-wrap:anywhere}
+.mbar{display:none}
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px){.nav-links{display:none}}
+@media (max-width: 760px){
+.g12>*{grid-column:span 12}
+.hA,.hB,.hC{height:auto;aspect-ratio:4/3}
+.row{grid-template-columns:28px minmax(0,1fr) 96px;gap:14px;padding:20px 0}
+.row .meta,.row .arrow{display:none}
+.row .meta-m{display:block;font-size:13px;color:#5E564D;margin-top:8px}
+.thumb{height:76px;clip-path:none}.thumb img{transform:none}
+.hero{min-height:780px}
+.hide-m{display:none}
+.mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;gap:8px;padding:8px;border-radius:999px;background:rgba(21,18,15,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fadeUp .8s cubic-bezier(.2,.8,.2,1) 5.6s both}
+.mbar a{flex:1}
+.nm{padding-bottom:84px}
+}
+@media (prefers-reduced-motion: reduce){
+.intro{display:none}
+.nm *,.nm *::before,.nm *::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
+.mq-track{animation:none}
+}
+</style>
+</head>
+<body>
+
+
+
+
+
+<div id="top" class="nm">
+
+<!-- =============== HERO + INTRO =============== -->
+
+<section class="hero dark" aria-label="naked matter — introduction">
+  <img class="hero-img hd" src="images/ram-aerial.jpg" alt="ram earth at night: lit pavilions with green pitched roofs among palm trees">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21,18,15,.6) 0%, rgba(21,18,15,.08) 24%, rgba(21,18,15,.22) 42%, rgba(21,18,15,.82) 70%, rgba(21,18,15,.94) 100%)"></div>
+
+  <nav class="nav-in hd" aria-label="Main" style="position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px clamp(20px, 4vw, 56px)">
+    <a href="#top" class="serif" aria-label="naked matter, back to top" style="font-size: 27px; line-height: .8; letter-spacing: -.035em; color: #EEE8DF">naked<br>matter.</a>
+    <div class="nav-links">
+      <a href="#work">Work</a>
+      <a href="#ram-earth">ram earth</a>
+      <a href="#reuse">Reuse</a>
+      <a href="#craft">Craft</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a class="icon-btn" href="https://www.instagram.com/naked_matter/" target="_blank" rel="noopener" aria-label="naked matter on Instagram">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"></circle></svg>
+      </a>
+      <a class="btn btn-light hide-m" href="https://wa.me/916235889200?text=Hi%20naked%20matter%2C%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener">Start a project</a>
+    </div>
+  </nav>
+
+  <div style="position: relative; z-index: 2; margin-top: auto; padding: 0 clamp(20px, 4vw, 56px) clamp(32px, 4vw, 52px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 36px 48px">
+    <h1 class="gw serif">
+      <span class="ln"><span class="rise hd" style="animation-delay: 4.95s">naked</span></span>
+      <span class="ln"><span class="rise hd" style="animation-delay: 5.08s">matter<span style="color: #D7774F">.</span></span></span>
+    </h1>
+    <div class="up hd" style="animation-delay: 5.45s; max-width: 390px; display: flex; flex-direction: column; gap: 20px; padding-bottom: 10px">
+      <p class="eyebrow" style="margin: 0; color: #C9C0B4">art | architecture</p>
+      <p class="serif" style="margin: 0; font-size: clamp(24px, 2.3vw, 32px); line-height: 1.12; font-style: italic; text-wrap: balance">“It’s all about what you experience, your space, your life.”</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #D3CABE">Designing and building with laterite, stone, timber and light — Kasaragod, Kerala.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <a class="btn btn-light" href="#work">View work
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+        </a>
+        <a class="btn btn-ghost" href="#contact">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="intro" role="presentation">
+    <button class="skip" type="button" data-skip="">Skip intro</button>
+    <div class="intro-inner">
+      <p class="wm serif" aria-label="naked matter.">
+        <span class="ln" aria-hidden="true"><span class="ch n-jump">n</span><span class="ch pop" style="animation-delay: 1.02s">a</span><span class="ch pop" style="animation-delay: 1.1s">k</span><span class="ch pop" style="animation-delay: 1.18s">e</span><span class="ch pop" style="animation-delay: 1.26s">d</span></span>
+        <span class="ln" aria-hidden="true"><span class="ch m-recoil">m</span><span class="ch pop" style="animation-delay: .38s">a</span><span class="ch pop" style="animation-delay: .46s">t</span><span class="ch pop" style="animation-delay: .54s">t</span><span class="ch pop" style="animation-delay: .62s">e</span><span class="ch pop" style="animation-delay: .7s">r</span><span class="ch dot-drop">.</span></span>
+      </p>
+      <span class="rule" aria-hidden="true"></span>
+      <p class="sub" aria-label="It’s all about what you experience, your space, your life.">
+        <span class="w" aria-hidden="true" style="animation-delay: 3.0s">It’s</span>
+        <span class="w" aria-hidden="true" style="animation-delay: 3.07s">all</span>
+        <span class="w" aria-hidden="true" style="animation-delay: 3.14s">about</span>
+        <span class="w" aria-hidden="true" style="animation-delay: 3.21s">what</span>
+        <span class="w" aria-hidden="true" style="animation-delay: 3.28s">you</span>
+        <span class="w em" aria-hidden="true" style="animation-delay: 3.4s">experience,</span>
+        <span class="w" aria-hidden="true" style="animation-delay: 3.55s">your</span>
+        <span class="w em" aria-hidden="true" style="animation-delay: 3.64s">space,</span>
+        <span class="w" aria-hidden="true" style="animation-delay: 3.78s">your</span>
+        <span class="w em" aria-hidden="true" style="animation-delay: 3.87s">life.</span>
+      </p>
+    </div>
+    <p class="intro-foot" style="margin: 0">art | architecture — Kasaragod, Kerala</p>
+  </div>
+  
+</section>
+
+
+<!-- =============== 01 STUDIO =============== -->
+<section id="studio" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px) 0">
+  <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 32px 64px">
+    <p class="eyebrow" style="flex: 1 1 180px; max-width: 220px; margin: 10px 0 0; color: #5E564D">( 01 ) Studio</p>
+    <div style="flex: 999 1 560px; min-width: 0">
+      <p class="serif rv" style="margin: 0; font-size: clamp(34px, 4.3vw, 64px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance">Architecture with nothing to hide. We strip a building back to its matter — laterite, stone, timber and light — and shape it around the way you live.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 28px 64px; margin-top: 56px; align-items: flex-start">
+        <p class="rv" style="flex: 1 1 300px; max-width: 470px; margin: 0; font-size: 17px; line-height: 1.65; color: #4A433B">naked matter is an art and architecture practice in Kasaragod, Kerala. We design homes and places from what the land already offers, and build them stone by stone — by hand, with patience and craft.</p>
+        <p class="serif rv" style="flex: 1 1 240px; margin: 0; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; font-style: italic; color: #9C4322">Just matter, time, and human hands.</p>
+      </div>
+    </div>
+  </div>
+  <figure style="max-width: 1328px; margin: clamp(64px, 8vw, 112px) auto 0">
+    <div class="ph" style="height: clamp(300px, 44vw, 640px)">
+      <img src="images/ram-roof.jpg" alt="Green metal roofs of ram earth under tall trees">
+    </div>
+    <figcaption class="cap" style="color: #5E564D"><span>ram earth</span><span>—</span><span>roofs under the canopy</span></figcaption>
+  </figure>
+</section>
+
+<!-- =============== 02 WORK INDEX =============== -->
+<section id="work" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1328px; margin: 0 auto">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 48px; margin-bottom: 40px">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <p class="eyebrow" style="margin: 0; color: #5E564D">( 02 ) Selected work</p>
+        <h2 class="serif" style="margin: 0; font-size: clamp(48px, 6vw, 92px); line-height: .95; letter-spacing: -.03em">Work</h2>
+      </div>
+      <p style="margin: 0; max-width: 340px; font-size: 15px; line-height: 1.6; color: #4A433B">Houses, retreats and walls — each one built from what was already there.</p>
+    </div>
+    <div>
+      <a class="row" href="#ram-earth">
+        <span style="font-size: 13px; color: #5E564D">01</span>
+        <span><span class="serif nm-name">ram earth</span><span class="meta-m">House under the canopy · Kanhangad</span></span>
+        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">House under the canopy<br>Kanhangad, Kasaragod</span>
+        <span class="thumb"><img src="images/ram-night.jpg" alt=""></span>
+        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+      </a>
+      <a class="row" href="#mele-kudi">
+        <span style="font-size: 13px; color: #5E564D">02</span>
+        <span><span class="serif nm-name">mele kudi</span><span class="meta-m">Cottages on a green slope</span></span>
+        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">Cottages on a green slope<br>Kerala</span>
+        <span class="thumb"><img src="images/melekudi-1.jpg" alt=""></span>
+        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+      </a>
+      <a class="row" href="#reuse">
+        <span style="font-size: 13px; color: #5E564D">03</span>
+        <span><span class="serif nm-name">110-year-old laterite</span><span class="meta-m">Reuse, on site · Kanhangad</span></span>
+        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">Reuse, on site<br>Kanhangad, Kasaragod</span>
+        <span class="thumb"><img src="images/laterite-wall.jpg" alt=""></span>
+        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+      </a>
+      <a class="row" href="#craft">
+        <span style="font-size: 13px; color: #5E564D">04</span>
+        <span><span class="serif nm-name">matter in its naked form</span><span class="meta-m">Stone masonry, by hand · Kasaragod</span></span>
+        <span class="meta" style="font-size: 14px; line-height: 1.55; color: #4A433B">Stone masonry, by hand<br>Kasaragod, Kerala</span>
+        <span class="thumb"><img src="images/stone-hands.jpg" alt=""></span>
+        <span class="arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 03 RAM EARTH =============== -->
+<section id="ram-earth" class="dark" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1328px; margin: 0 auto">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 64px; margin-bottom: clamp(48px, 6vw, 88px)">
+      <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+        <p class="eyebrow" style="margin: 0; color: #A59C90">( 03 ) Project 01</p>
+        <h2 class="serif rv" style="margin: 0; font-size: clamp(72px, 11vw, 168px); line-height: .82; letter-spacing: -.045em">ram earth<span style="color: #D7774F">.</span></h2>
+      </div>
+      <div style="flex: 0 1 420px; display: flex; flex-direction: column; gap: 24px">
+        <p style="margin: 0; font-size: 17px; line-height: 1.65; color: #D3CABE">A house that sits low under an old canopy. Stone and brick walls, timber shutters and a green roof open onto courtyards, so the day moves through every room.</p>
+        <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; font-size: 14px">
+          <dt style="color: #A59C90">Place</dt><dd style="margin: 0">Kanhangad, Kasaragod</dd>
+          <dt style="color: #A59C90">Matter</dt><dd style="margin: 0">Stone, brick, timber, cane</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="g12">
+      <figure class="c8" style="margin: 0">
+        <div class="ph hA"><img src="images/ram-tree.jpg" alt="ram earth seen through the trees: brick wall, jali screen and green roof"></div>
+        <figcaption class="cap" style="color: #A59C90"><span>01</span><span>Approach, under the canopy</span></figcaption>
+      </figure>
+      <figure class="c4" style="margin: 0">
+        <div class="ph hA"><img src="images/ram-corridor.jpg" alt="Long corridor between a stone wall and glazed openings"></div>
+        <figcaption class="cap" style="color: #A59C90"><span>02</span><span>Corridor of stone and shade</span></figcaption>
+      </figure>
+      <figure class="c5" style="margin: 0">
+        <div class="ph hB"><img src="images/ram-moongate.jpg" alt="A round opening cut through a stone wall"></div>
+        <figcaption class="cap" style="color: #A59C90"><span>03</span><span>A round opening in the stone</span></figcaption>
+      </figure>
+      <figure class="c7" style="margin: 0">
+        <div class="ph hB"><img src="images/ram-courtyard.jpg" alt="Double-height living space opening onto a planted courtyard"></div>
+        <figcaption class="cap" style="color: #A59C90"><span>04</span><span>Living space opened to the garden</span></figcaption>
+      </figure>
+      <figure class="c4" style="margin: 0">
+        <div class="ph hC"><img src="images/ram-chairs.jpg" alt="Cane chairs facing a courtyard and a brick jali wall"></div>
+        <figcaption class="cap" style="color: #A59C90"><span>05</span><span>Cane, timber, courtyard light</span></figcaption>
+      </figure>
+      <figure class="c4" style="margin: 0">
+        <div class="ph hC"><img src="images/ram-timber.jpg" alt="Timber shutters and chair in warm filtered sunlight"></div>
+        <figcaption class="cap" style="color: #A59C90"><span>06</span><span>Timber shutters, filtered sun</span></figcaption>
+      </figure>
+      <figure class="c4" style="margin: 0">
+        <div class="ph hC"><img src="images/ram-night.jpg" alt="The entrance at night: stone wall, clay pots and a lit gable"></div>
+        <figcaption class="cap" style="color: #A59C90"><span>07</span><span>After dark</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 04 MELE KUDI =============== -->
+<section id="mele-kudi" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 40px">
+      <p class="eyebrow" style="margin: 0; color: #5E564D">( 04 ) Project 02</p>
+      <h2 class="serif" style="margin: 0; font-size: clamp(64px, 8vw, 128px); line-height: .84; letter-spacing: -.04em">mele<br>kudi<span style="color: #9C4322">.</span></h2>
+      <p style="margin: 0; max-width: 380px; font-size: 17px; line-height: 1.65; color: #4A433B">Cottages stepping down a green hillside — low pitched roofs, deep verandas and warm red walls set into the slope and the forest around it.</p>
+    </div>
+    <div style="flex: 2 1 560px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+      <figure style="margin: 0; grid-column: 1 / -1">
+        <div class="ph" style="aspect-ratio: 16 / 10"><img src="images/melekudi-1.jpg" alt="mele kudi cottages with red roofs on a green slope"></div>
+      </figure>
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 4 / 3"><img src="images/melekudi-night.jpg" alt="mele kudi at night, a car parked under a carport"></div>
+      </figure>
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 4 / 3"><img src="images/melekudi-hill.jpg" alt="Cottages seen from below across a grassy hill"></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 05 REUSE =============== -->
+<section id="reuse" style="background: #6B2E18; color: #EEE8DF; padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px 72px; align-items: flex-start">
+    <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 28px; position: sticky; top: 40px">
+      <p class="eyebrow" style="margin: 0; color: #E2C9B8">( 05 ) Reuse — Kanhangad, Kasaragod</p>
+      <h2 class="serif" style="margin: 0; font-size: clamp(44px, 5.4vw, 84px); line-height: .98; letter-spacing: -.025em; text-wrap: balance">Why build new when the old still works?</h2>
+      <p style="margin: 0; max-width: 420px; font-size: 17px; line-height: 1.65; color: #E2C9B8">On this site we are reusing 110-year-old laterite. The old blocks are cleaned, stacked and laid again, so the new walls carry the memory of the old.</p>
+    </div>
+    <div style="flex: 1.4 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 48px 20px">
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/laterite-old.jpg" alt="Stacks of salvaged laterite blocks under coconut palms"></div>
+        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">Can a wall tell a story?</figcaption>
+      </figure>
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/laterite-stack.jpg" alt="A mason laying reused laterite blocks on a new plinth"></div>
+        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">Reusing 110-year-old laterite.</figcaption>
+      </figure>
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/wall-story.jpg" alt="A laterite wall rising with timber door frames"></div>
+        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">Maybe sustainability begins with remembering what we already have.</figcaption>
+      </figure>
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 4 / 5; background: #4E2111"><img src="images/laterite-wall.jpg" alt="Finished courses of reused laterite with palms behind"></div>
+        <figcaption class="serif" style="margin-top: 16px; font-size: 24px; line-height: 1.2; font-style: italic">We choose to build with memory.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <p class="serif rv" style="max-width: 1100px; margin: clamp(88px, 10vw, 140px) auto 0; text-align: center; font-size: clamp(40px, 5.6vw, 88px); line-height: 1; letter-spacing: -.03em; text-wrap: balance">This story doesn’t end with one building.</p>
+</section>
+
+<!-- =============== 06 CRAFT =============== -->
+<section id="craft" style="padding: clamp(88px, 10vw, 150px) clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1328px; margin: 0 auto">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 20px; flex: 1 1 520px">
+        <p class="eyebrow" style="margin: 0; color: #5E564D">( 06 ) Matter in its naked form</p>
+        <h2 class="serif rv" style="margin: 0; font-size: clamp(48px, 6.2vw, 96px); line-height: .95; letter-spacing: -.03em; text-wrap: balance">Stone by stone, placed by hand.</h2>
+      </div>
+      <p style="flex: 0 1 380px; margin: 0; font-size: 17px; line-height: 1.65; color: #4A433B">Patience and craft, on site in Kasaragod. Every wall is laid by the hands that know the stone.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 40px 32px; margin-top: clamp(56px, 7vw, 96px)">
+      <div class="rv" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #15120F">
+        <span style="font-size: 13px; color: #5E564D">i.</span>
+        <h3 class="serif" style="margin: 0; font-size: 40px; line-height: 1">Matter</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A433B">Laterite, stone, brick and timber, used as they are and left to show.</p>
+      </div>
+      <div class="rv" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #15120F">
+        <span style="font-size: 13px; color: #5E564D">ii.</span>
+        <h3 class="serif" style="margin: 0; font-size: 40px; line-height: 1">Time</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A433B">Old material given a second life, and new walls made to age well.</p>
+      </div>
+      <div class="rv" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #15120F">
+        <span style="font-size: 13px; color: #5E564D">iii.</span>
+        <h3 class="serif" style="margin: 0; font-size: 40px; line-height: 1">Hands</h3>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A433B">Built with the masons and makers who know the land, one course at a time.</p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; margin-top: clamp(56px, 7vw, 96px)">
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 5 / 6"><img src="images/stone-hands.jpg" alt="Two masons placing laterite stones into a wall"></div>
+        <figcaption class="cap" style="color: #5E564D"><span>Kasaragod, Kerala</span><span>—</span><span>stone placed by hand</span></figcaption>
+      </figure>
+      <figure style="margin: 0">
+        <div class="ph" style="aspect-ratio: 5 / 6"><img src="images/stone-wall.jpg" alt="Random-rubble laterite wall below brick courses and a concrete beam"></div>
+        <figcaption class="cap" style="color: #5E564D"><span>Just matter, time, and human hands</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- =============== MARQUEE =============== -->
+<div class="dark" style="padding: clamp(28px, 4vw, 48px) 0">
+  <div class="mq" aria-label="your experience, your space, your life">
+    <div class="mq-track serif" aria-hidden="true" style="font-size: clamp(52px, 8vw, 128px); line-height: 1.2; font-style: italic; letter-spacing: -.02em">
+      <span>your experience <span style="color: #D7774F">·</span> your space <span style="color: #D7774F">·</span> your life <span style="color: #D7774F">·</span></span>
+      <span>your experience <span style="color: #D7774F">·</span> your space <span style="color: #D7774F">·</span> your life <span style="color: #D7774F">·</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- =============== 07 CONTACT =============== -->
+<section id="contact" class="dark" style="padding: clamp(72px, 9vw, 130px) clamp(20px, 4vw, 56px)">
+  <div style="max-width: 1328px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px 80px; align-items: flex-start">
+    <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 28px">
+      <p class="eyebrow" style="margin: 0; color: #A59C90">( 07 ) Contact</p>
+      <h2 class="serif rv" style="margin: 0; font-size: clamp(52px, 6.6vw, 104px); line-height: .92; letter-spacing: -.035em; text-wrap: balance">Let’s talk about your space.</h2>
+      <p style="margin: 0; max-width: 420px; font-size: 17px; line-height: 1.65; color: #D3CABE">Message us on WhatsApp, call, or write. Every project begins with a conversation about how you live.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <a class="btn btn-clay" href="https://wa.me/916235889200?text=Hi%20naked%20matter%2C%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.3-4.1A8.6 8.6 0 1 1 8 19.3z"></path><path d="M9.2 8.6c.2 3 3.2 6 6.2 6.2l1-1.4-2-1-1 .8a5.6 5.6 0 0 1-2.6-2.6l.8-1-1-2z"></path></svg>
+          Start a project on WhatsApp
+        </a>
+        <a class="btn btn-ghost" href="mailto:nakedmatterstudio@gmail.com?subject=Project%20enquiry">Write an email</a>
+      </div>
+    </div>
+
+    <div style="flex: 1.2 1 480px; min-width: 0">
+      <div class="crow">
+        <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+          <span class="eyebrow" style="font-size: 12px; color: #A59C90">Email</span>
+          <a class="serif cval" href="mailto:nakedmatterstudio@gmail.com?subject=Project%20enquiry">nakedmatterstudio@gmail.com</a>
+        </div>
+        <a class="icon-btn" href="mailto:nakedmatterstudio@gmail.com?subject=Project%20enquiry" aria-label="Send an email to naked matter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"></rect><path d="M3.5 6.5l8.5 6.5 8.5-6.5"></path></svg>
+        </a>
+      </div>
+      <div class="crow">
+        <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+          <span class="eyebrow" style="font-size: 12px; color: #A59C90">Phone · WhatsApp</span>
+          <a class="serif cval" href="tel:+916235889200">+91 62358 89200</a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <a class="btn btn-ghost" href="https://wa.me/916235889200?text=Hi%20naked%20matter%2C%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener" aria-label="WhatsApp +91 62358 89200">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.3-4.1A8.6 8.6 0 1 1 8 19.3z"></path><path d="M9.2 8.6c.2 3 3.2 6 6.2 6.2l1-1.4-2-1-1 .8a5.6 5.6 0 0 1-2.6-2.6l.8-1-1-2z"></path></svg>
+            WhatsApp
+          </a>
+          <a class="btn btn-light" href="tel:+916235889200" aria-label="Call +91 62358 89200">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.4l1.6 4-2.1 1.4a11 11 0 0 0 6.7 6.7L16 14l4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16.2 16.2 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"></path></svg>
+            Call
+          </a>
+        </div>
+      </div>
+      <div class="crow">
+        <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+          <span class="eyebrow" style="font-size: 12px; color: #A59C90">Phone · WhatsApp</span>
+          <a class="serif cval" href="tel:+918078191915">+91 80781 91915</a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <a class="btn btn-ghost" href="https://wa.me/918078191915?text=Hi%20naked%20matter%2C%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener" aria-label="WhatsApp +91 80781 91915">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.3-4.1A8.6 8.6 0 1 1 8 19.3z"></path><path d="M9.2 8.6c.2 3 3.2 6 6.2 6.2l1-1.4-2-1-1 .8a5.6 5.6 0 0 1-2.6-2.6l.8-1-1-2z"></path></svg>
+            WhatsApp
+          </a>
+          <a class="btn btn-light" href="tel:+918078191915" aria-label="Call +91 80781 91915">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.4l1.6 4-2.1 1.4a11 11 0 0 0 6.7 6.7L16 14l4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16.2 16.2 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"></path></svg>
+            Call
+          </a>
+        </div>
+      </div>
+      <div class="crow">
+        <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+          <span class="eyebrow" style="font-size: 12px; color: #A59C90">Instagram</span>
+          <a class="serif cval" href="https://www.instagram.com/naked_matter/" target="_blank" rel="noopener">@naked_matter</a>
+        </div>
+        <a class="icon-btn" href="https://www.instagram.com/naked_matter/" target="_blank" rel="noopener" aria-label="Open naked matter on Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"></circle></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== FOOTER =============== -->
+<footer class="dark" style="padding: 0 clamp(20px, 4vw, 56px) 32px; overflow: hidden">
+  <div style="max-width: 1328px; margin: 0 auto">
+    <p class="serif" aria-hidden="true" style="margin: 0; font-size: clamp(44px, 13vw, 190px); line-height: .9; letter-spacing: -.05em; white-space: nowrap; color: #EEE8DF; padding: .1em 0 .12em">naked matter<span style="color: #D7774F">.</span></p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 24px; border-top: 1px solid rgba(238,232,223,.18); font-size: 13px; color: #A59C90">
+      <span>© 2026 naked matter · art | architecture · Kasaragod, Kerala</span>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px">
+        <a href="https://www.instagram.com/naked_matter/" target="_blank" rel="noopener" style="padding: 12px 0">Instagram</a>
+        <a href="mailto:nakedmatterstudio@gmail.com" style="padding: 12px 0">Email</a>
+        <button class="btn btn-ghost" type="button" data-replay="" style="min-height: 44px; padding: 0 18px; background: transparent; font-family: inherit; font-size: 13px; cursor: pointer">Replay intro</button>
+        <a href="#top" style="padding: 12px 0">Back to top ↑</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- =============== MOBILE QUICK BAR =============== -->
+<div class="mbar" role="navigation" aria-label="Quick contact">
+  <a class="btn btn-clay" href="https://wa.me/916235889200?text=Hi%20naked%20matter%2C%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.3-4.1A8.6 8.6 0 1 1 8 19.3z"></path><path d="M9.2 8.6c.2 3 3.2 6 6.2 6.2l1-1.4-2-1-1 .8a5.6 5.6 0 0 1-2.6-2.6l.8-1-1-2z"></path></svg>
+    WhatsApp
+  </a>
+  <a class="btn btn-light" href="tel:+916235889200">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.4l1.6 4-2.1 1.4a11 11 0 0 0 6.7 6.7L16 14l4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16.2 16.2 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"></path></svg>
+    Call
+  </a>
+</div>
+
+</div>
+
+
+<script>
+(function(){
+  var root=document.querySelector('.nm');
+  var tpl=document.querySelector('.hero').outerHTML;
+  function bindSkip(){
+    var b=document.querySelector('[data-skip]');
+    if(b) b.addEventListener('click',function(){
+      root.classList.add('skipped');
+      var i=document.querySelector('.intro'); if(i) i.remove();
+    });
+  }
+  bindSkip();
+  var r=document.querySelector('[data-replay]');
+  if(r) r.addEventListener('click',function(){
+    window.scrollTo(0,0);
+    root.classList.remove('skipped');
+    var h=document.querySelector('.hero');
+    var t=document.createElement('div'); t.innerHTML=tpl;
+    h.replaceWith(t.firstElementChild);
+    bindSkip();
+  });
+})();
+</script>
+</body>
+</html>
