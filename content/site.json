@@ -11,7 +11,7 @@
   "works": [
     {
       "id": "ram-earth",
-      "title": "ram earth",
+      "title": "Irfan NAzar",
       "summary": "House under the canopy",
       "place": "Kanhangad, Kasaragod",
       "matter": "Stone, brick, timber, cane",
@@ -21,13 +21,42 @@
       "closing": "",
       "hidden": false,
       "images": [
-        { "src": "images/ram-tree.jpg", "caption": "Approach, under the canopy", "alt": "ram earth seen through the trees: brick wall, jali screen and green roof" },
-        { "src": "images/ram-corridor.jpg", "caption": "Corridor of stone and shade", "alt": "Long corridor between a stone wall and glazed openings" },
-        { "src": "images/ram-moongate.jpg", "caption": "A round opening in the stone", "alt": "A round opening cut through a stone wall" },
-        { "src": "images/ram-courtyard.jpg", "caption": "Living space opened to the garden", "alt": "Double-height living space opening onto a planted courtyard" },
-        { "src": "images/ram-chairs.jpg", "caption": "Cane, timber, courtyard light", "alt": "Cane chairs facing a courtyard and a brick jali wall" },
-        { "src": "images/ram-timber.jpg", "caption": "Timber shutters, filtered sun", "alt": "Timber shutters and chair in warm filtered sunlight" },
-        { "src": "images/ram-night.jpg", "caption": "After dark", "alt": "The entrance at night: stone wall, clay pots and a lit gable", "cover": true }
+        {
+          "src": "images/ram-tree.jpg",
+          "caption": "Approach, under the canopy",
+          "alt": "ram earth seen through the trees: brick wall, jali screen and green roof"
+        },
+        {
+          "src": "images/ram-corridor.jpg",
+          "caption": "Corridor of stone and shade",
+          "alt": "Long corridor between a stone wall and glazed openings"
+        },
+        {
+          "src": "images/ram-moongate.jpg",
+          "caption": "A round opening in the stone",
+          "alt": "A round opening cut through a stone wall"
+        },
+        {
+          "src": "images/ram-courtyard.jpg",
+          "caption": "Living space opened to the garden",
+          "alt": "Double-height living space opening onto a planted courtyard"
+        },
+        {
+          "src": "images/ram-chairs.jpg",
+          "caption": "Cane, timber, courtyard light",
+          "alt": "Cane chairs facing a courtyard and a brick jali wall"
+        },
+        {
+          "src": "images/ram-timber.jpg",
+          "caption": "Timber shutters, filtered sun",
+          "alt": "Timber shutters and chair in warm filtered sunlight"
+        },
+        {
+          "src": "images/ram-night.jpg",
+          "caption": "After dark",
+          "alt": "The entrance at night: stone wall, clay pots and a lit gable",
+          "cover": true
+        }
       ]
     },
     {
@@ -42,9 +71,22 @@
       "closing": "",
       "hidden": false,
       "images": [
-        { "src": "images/melekudi-1.jpg", "caption": "", "alt": "mele kudi cottages with red roofs on a green slope", "cover": true },
-        { "src": "images/melekudi-night.jpg", "caption": "", "alt": "mele kudi at night, a car parked under a carport" },
-        { "src": "images/melekudi-hill.jpg", "caption": "", "alt": "Cottages seen from below across a grassy hill" }
+        {
+          "src": "images/melekudi-1.jpg",
+          "caption": "",
+          "alt": "mele kudi cottages with red roofs on a green slope",
+          "cover": true
+        },
+        {
+          "src": "images/melekudi-night.jpg",
+          "caption": "",
+          "alt": "mele kudi at night, a car parked under a carport"
+        },
+        {
+          "src": "images/melekudi-hill.jpg",
+          "caption": "",
+          "alt": "Cottages seen from below across a grassy hill"
+        }
       ]
     },
     {
@@ -59,10 +101,27 @@
       "closing": "This story doesn’t end with one building.",
       "hidden": false,
       "images": [
-        { "src": "images/laterite-old.jpg", "caption": "Can a wall tell a story?", "alt": "Stacks of salvaged laterite blocks under coconut palms" },
-        { "src": "images/laterite-stack.jpg", "caption": "Reusing 110-year-old laterite.", "alt": "A mason laying reused laterite blocks on a new plinth" },
-        { "src": "images/wall-story.jpg", "caption": "Maybe sustainability begins with remembering what we already have.", "alt": "A laterite wall rising with timber door frames" },
-        { "src": "images/laterite-wall.jpg", "caption": "We choose to build with memory.", "alt": "Finished courses of reused laterite with palms behind", "cover": true }
+        {
+          "src": "images/laterite-old.jpg",
+          "caption": "Can a wall tell a story?",
+          "alt": "Stacks of salvaged laterite blocks under coconut palms"
+        },
+        {
+          "src": "images/laterite-stack.jpg",
+          "caption": "Reusing 110-year-old laterite.",
+          "alt": "A mason laying reused laterite blocks on a new plinth"
+        },
+        {
+          "src": "images/wall-story.jpg",
+          "caption": "Maybe sustainability begins with remembering what we already have.",
+          "alt": "A laterite wall rising with timber door frames"
+        },
+        {
+          "src": "images/laterite-wall.jpg",
+          "caption": "We choose to build with memory.",
+          "alt": "Finished courses of reused laterite with palms behind",
+          "cover": true
+        }
       ]
     },
     {
@@ -77,8 +136,17 @@
       "closing": "",
       "hidden": false,
       "images": [
-        { "src": "images/stone-hands.jpg", "caption": "Stone placed by hand", "alt": "Two masons placing laterite stones into a wall", "cover": true },
-        { "src": "images/stone-wall.jpg", "caption": "Just matter, time, and human hands", "alt": "Random-rubble laterite wall below brick courses and a concrete beam" }
+        {
+          "src": "images/stone-hands.jpg",
+          "caption": "Stone placed by hand",
+          "alt": "Two masons placing laterite stones into a wall",
+          "cover": true
+        },
+        {
+          "src": "images/stone-wall.jpg",
+          "caption": "Just matter, time, and human hands",
+          "alt": "Random-rubble laterite wall below brick courses and a concrete beam"
+        }
       ]
     }
   ]
