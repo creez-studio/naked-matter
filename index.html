@@ -94,11 +94,10 @@ a:hover{color:#9C4322}
 .ph{position:relative;overflow:hidden;background:#2A241F;margin:0}
 .ph img{display:block;width:100%;height:100%;object-fit:cover}
 @supports (animation-timeline: view()){
-@media (prefers-reduced-motion: no-preference){
 .ph img{scale:1.14;animation:px linear both;animation-timeline:view()}
 .ph{animation:clipIn linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
 .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
-}}
+}
 @keyframes px{from{translate:0 -6%}to{translate:0 6%}}
 @keyframes clipIn{from{clip-path:inset(14% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes rv{from{opacity:0;transform:translateY(56px)}to{opacity:1;transform:none}}
@@ -150,23 +149,6 @@ a:hover{color:#9C4322}
 .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;gap:8px;padding:8px;border-radius:999px;background:rgba(21,18,15,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fadeUp .8s cubic-bezier(.2,.8,.2,1) 5.6s both}
 .mbar a{flex:1}
 .nm{padding-bottom:84px}
-}
-/* Reduce Motion: same intro, as a gentle fade — no jumping, zooming or sliding */
-@media (prefers-reduced-motion: reduce){
-@keyframes pop{0%{opacity:0}100%{opacity:1}}
-@keyframes njump{0%{opacity:0}100%{opacity:1}}
-@keyframes recoil{0%,100%{transform:none}}
-@keyframes dot{0%{opacity:0}100%{opacity:1}}
-@keyframes wordIn{0%{opacity:0}100%{opacity:1}}
-@keyframes rule{0%{opacity:0;transform:scaleX(1)}100%{opacity:1;transform:scaleX(1)}}
-@keyframes introOut{0%{opacity:1}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
-@keyframes innerOut{to{opacity:0}}
-@keyframes heroZoom{from{transform:none}to{transform:none}}
-@keyframes rise{from{opacity:0;transform:none}to{opacity:1;transform:none}}
-@keyframes fadeDown{from{opacity:0}to{opacity:1}}
-@keyframes fadeUp{from{opacity:0}to{opacity:1}}
-.mq-track{animation:none}
-.nm *,.nm *::before,.nm *::after{transition-duration:.01ms !important}
 }
 </style>
 </head>
