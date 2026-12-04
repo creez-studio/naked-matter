@@ -57,6 +57,9 @@
           "alt": "The entrance at night: stone wall, clay pots and a lit gable",
           "cover": true
         }
+      ],
+      "categories": [
+        "architecture"
       ]
     },
     {
@@ -87,6 +90,9 @@
           "caption": "",
           "alt": "Cottages seen from below across a grassy hill"
         }
+      ],
+      "categories": [
+        "architecture"
       ]
     },
     {
@@ -122,6 +128,9 @@
           "alt": "Finished courses of reused laterite with palms behind",
           "cover": true
         }
+      ],
+      "categories": [
+        "architecture"
       ]
     },
     {
@@ -147,6 +156,9 @@
           "caption": "Just matter, time, and human hands",
           "alt": "Random-rubble laterite wall below brick courses and a concrete beam"
         }
+      ],
+      "categories": [
+        "architecture"
       ]
     }
   ]

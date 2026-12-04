@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Enquiry — naked matter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tell naked matter about your project — architecture, interior or landscape, in Kerala.">
+<meta name="theme-color" content="#15120F">
+<meta property="og:title" content="Project Enquiry — naked matter">
+<meta property="og:description" content="Tell naked matter about your project — architecture, interior or landscape, in Kerala.">
+<meta property="og:image" content="images/ram-aerial.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23EEE8DF'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%2315120F'%3En.%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-page="enquiry" class="page-cream">
+<div id="top" class="nm">
+
+<div id="hdr"></div>
+
+<section class="phead">
+  <div class="wrap">
+    <div class="phead-text">
+      <p class="crumb"><span>Project Enquiry</span></p>
+      <h1 class="h1">Tell us about your project.</h1>
+      <p class="body">A few details help us reply properly. Your WhatsApp or email app opens with everything filled in — just press send.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding: 0 var(--pad) clamp(64px, 8vw, 112px)">
+  <div class="wrap" style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px 64px" id="enq-grid">
+    <form class="form" data-form="project" novalidate>
+      <label class="fld"><span>Name <em>*</em></span><input name="Name" autocomplete="name" required><small class="err">Please add your name.</small></label>
+      <label class="fld"><span>Phone <em>*</em></span><input name="Phone" type="tel" autocomplete="tel" inputmode="tel" required><small class="err">Please add a phone number.</small></label>
+      <label class="fld"><span>Email</span><input name="Email" type="email" autocomplete="email"></label>
+      <label class="fld"><span>Project type</span>
+        <select name="Project type"><option value="">Choose one</option><option>Architecture</option><option>Interior</option><option>Landscaping</option><option>Renovation / reuse</option><option>Not sure yet</option></select></label>
+      <label class="fld"><span>Site location</span><input name="Location" placeholder="Town or district"></label>
+      <label class="fld"><span>Plot or built-up size</span><input name="Size" placeholder="e.g. 10 cents, 2,000 sq ft"></label>
+      <label class="fld"><span>Budget (optional)</span><input name="Budget" placeholder="An approximate range"></label>
+      <label class="fld"><span>When do you want to start?</span>
+        <select name="Start"><option value="">Choose one</option><option>Within 3 months</option><option>3–6 months</option><option>6–12 months</option><option>Just exploring</option></select></label>
+      <label class="fld full"><span>About the project</span><textarea name="Message" placeholder="How you live, what you need, anything you love about the site…"></textarea></label>
+      <div class="form-actions full">
+        <button class="btn btn-dark" type="button" data-send="wa">Send on WhatsApp</button>
+        <button class="btn btn-line" type="button" data-send="mail">Send by email</button>
+      </div>
+      <div class="full"><p class="note" data-done hidden>If nothing opened, write to <a href="mailto:nakedmatterstudio@gmail.com" style="text-decoration: underline">nakedmatterstudio@gmail.com</a> or WhatsApp +91 62358 89200.</p></div>
+    </form>
+    <aside style="display: flex; flex-direction: column; gap: 14px">
+      <p class="eyebrow">Or reach us directly</p>
+      <div class="aside">
+        <a href="mailto:nakedmatterstudio@gmail.com"><small>Email</small>nakedmatterstudio@gmail.com</a>
+        <a href="tel:+916235889200"><small>Phone · WhatsApp</small>+91 62358 89200</a>
+        <a href="tel:+918078191915"><small>Phone · WhatsApp</small>+91 80781 91915</a>
+        <a href="https://www.instagram.com/naked_matter/" target="_blank" rel="noopener"><small>Instagram</small>@naked_matter</a>
+        <div><small>Studio</small>Kasaragod, Kerala</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div id="end"></div>
+<div id="foot"></div>
+
+</div>
+<script src="site.js"></script>
+</body>
+</html>

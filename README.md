@@ -22,8 +22,11 @@ Sign-in uses a GitHub fine-grained token that you create:
 
 ## Files
 
-- `index.html` — the page (intro animation, studio, how we work, contact)
-- `site.js` — draws the work list and project sections from `content/site.json`
+- `index.html` — Home (intro animation, studio, selected projects, contact)
+- `about.html`, `projects.html`, `project.html?id=…`, `enquiry.html`, `careers.html` — the other tabs
+- `site.css` — shared styles; the fixed type scale is in `:root` at the top
+- `site.js` — shared header, Projects dropdown, mobile menu, footer, project cards and sliders, lightbox, enquiry forms
+- Each project's **category** (Architecture, Interior, Landscaping) is set in the editor; the Projects dropdown and tabs use it
 - `content/site.json` — works, text, captions, photo paths (written by the editor)
 - `images/` — original photos; `images/works/` — photos uploaded from the editor
 - `admin/` — the editor

@@ -16,6 +16,10 @@
     side: { name: 'Light, text beside photos', note: 'Text stays on the left, photos on the right.' },
     story: { name: 'Laterite story', note: 'A big question, photos with italic lines, a closing sentence.' }
   };
+  var CATS = [['architecture', 'Architecture'], ['interior', 'Interior'], ['landscaping', 'Landscaping']];
+  function catNames(w) {
+    return CATS.filter(function (c) { return w.categories.indexOf(c[0]) >= 0; }).map(function (c) { return c[1]; }).join(', ') || 'No category';
+  }
 
   var S = {
     token: null, demo: false, site: null, saved: '', loadedSha: null, commitSha: null,
@@ -104,6 +108,8 @@
         if (w[k] == null) w[k] = '';
       });
       if (!LAYOUTS[w.layout]) w.layout = 'gallery';
+      w.categories = Array.isArray(w.categories) ? w.categories.filter(function (c) { return CATS.some(function (k) { return k[0] === c; }); }) : [];
+      if (!w.categories.length) w.categories = ['architecture'];
       w.hidden = !!w.hidden;
       w.images = (w.images || []).map(function (im) {
         return { src: im.src || '', caption: im.caption || '', alt: im.alt || '', cover: !!im.cover };
@@ -196,7 +202,7 @@
       return '<li><button type="button" class="wl-item' + (S.sel === i ? ' on' : '') + '" data-sel="' + i + '" aria-current="' + (S.sel === i) + '">' +
         (t ? '<img src="' + esc(t) + '" alt="">' : '<span class="ph0"></span>') +
         '<span class="wl-text"><span class="wl-title">' + esc(w.title || 'Untitled work') + '</span>' +
-        '<span class="wl-sub">' + pad(i + 1) + ' · ' + esc(LAYOUTS[w.layout].name) + (w.hidden ? ' · hidden' : '') + '</span></span></button>' +
+        '<span class="wl-sub">' + pad(i + 1) + ' · ' + esc(catNames(w)) + (w.hidden ? ' · hidden' : '') + '</span></span></button>' +
         '<span class="wl-move">' +
         '<button type="button" class="ic" data-move="' + i + '" data-dir="-1" aria-label="Move ' + esc(w.title || 'work') + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
         '<button type="button" class="ic" data-move="' + i + '" data-dir="1" aria-label="Move ' + esc(w.title || 'work') + ' down"' + (i === works.length - 1 ? ' disabled' : '') + '>↓</button>' +
@@ -237,36 +243,34 @@
   }
 
   function workHTML(w, i) {
-    var lay = Object.keys(LAYOUTS).map(function (k) {
-      return '<label class="lay"><input type="radio" name="layout" data-field="layout" value="' + k + '"' + (w.layout === k ? ' checked' : '') + '>' +
-        '<span class="mini ' + k + '" aria-hidden="true"><i></i><i></i>' + (k === 'story' ? '<i></i>' : '') + '</span>' +
-        '<b>' + esc(LAYOUTS[k].name) + '</b><small>' + esc(LAYOUTS[k].note) + '</small></label>';
+    var cats = CATS.map(function (c) {
+      return '<label class="check"><input type="checkbox" data-cat="' + c[0] + '"' + (w.categories.indexOf(c[0]) >= 0 ? ' checked' : '') + '> ' + c[1] + '</label>';
     }).join('');
-    var story = w.layout === 'story';
     return '<div class="ed-head"><div><p class="kicker">Work ' + pad(i + 1) + (w.hidden ? ' · hidden on the website' : '') + '</p>' +
       '<h1 class="serif" id="ed-title">' + esc(w.title || 'Untitled work') + '</h1></div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn ghost sm" href="' + SITE_URL + '#' + esc(w.id) + '" target="_blank" rel="noopener">View on website</a>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn ghost sm" href="' + SITE_URL + 'project.html?id=' + esc(w.id) + '" target="_blank" rel="noopener">View on website</a>' +
       '<button type="button" class="btn danger sm" data-act="delete-work">Delete work</button></div></div>' +
 
       '<section class="card"><h2 class="serif">Text</h2>' +
       '<div class="grid2">' +
       field('title', 'Title', w.title, { req: true, ph: 'e.g. ram earth' }) +
-      field('summary', 'Short line in the work list', w.summary, { ph: 'e.g. House under the canopy' }) +
+      field('summary', 'Short line under the title', w.summary, { ph: 'e.g. House under the canopy' }) +
       field('place', 'Place', w.place, { ph: 'e.g. Kanhangad, Kasaragod' }) +
       field('matter', 'Materials', w.matter, { ph: 'e.g. Stone, brick, timber' }) +
       '</div>' +
-      (story ? field('headline', 'Big question at the top', w.headline, { ph: 'e.g. Why build new when the old still works?' }) : '') +
+      field('headline', 'Headline (optional)', w.headline, { ph: 'e.g. Why build new when the old still works?' }) +
       field('description', 'Description', w.description, { area: true, rows: 5 }) +
-      (story ? field('closing', 'Closing sentence (large, at the end)', w.closing, { ph: 'e.g. This story doesn’t end with one building.' }) : '') +
+      field('closing', 'Closing line (optional)', w.closing, { ph: 'e.g. This story doesn’t end with one building.' }) +
       '<div class="grid2">' +
-      field('id', 'Link name', w.id, { prefix: '…/naked-matter/#', help: 'Lowercase letters, numbers and dashes. Made from the title.' }) +
+      field('id', 'Link name', w.id, { prefix: '…/project.html?id=', help: 'Lowercase letters, numbers and dashes. Made from the title.' }) +
       '<label class="check" style="align-self:end"><input type="checkbox" data-field="hidden"' + (w.hidden ? ' checked' : '') + '> Hide this work on the website</label>' +
       '</div></section>' +
 
-      '<section class="card"><h2 class="serif">Layout</h2><div class="layouts" role="radiogroup" aria-label="Layout">' + lay + '</div></section>' +
+      '<section class="card"><h2 class="serif">Category</h2><p class="hint">Choose where this project shows under Projects. Tick more than one if it fits.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:12px 28px">' + cats + '</div></section>' +
 
       '<section class="card"><h2 class="serif">Photos</h2>' +
-      '<p class="hint">Drag photos in, or use Add photos. Large photos are resized for the web. The cover photo shows in the work list.</p>' +
+      '<p class="hint">Drag photos in, or use Add photos. Large photos are resized for the web. The cover photo shows first on the project card and page; this order is the slideshow order.</p>' +
       '<div class="drop" data-drop="">' +
       (w.images.length ? '<div class="imgs">' + w.images.map(function (im, j) { return imageCard(im, j, w); }).join('') + '</div>'
         : '<div class="empty">No photos yet. Drop them here.</div>') +
@@ -288,7 +292,7 @@
     return '<div class="ed-head"><div><p class="kicker">Page</p><h1 class="serif">Page photos</h1></div></div>' +
       '<section class="card"><div class="page-imgs">' +
       pageCard('heroImage', 'Hero photo', 'The big photo behind “naked matter.” at the top of the page.', false) +
-      pageCard('studioImage', 'Studio photo', 'The wide photo under the studio introduction.', true) +
+      pageCard('studioImage', 'Studio photo', 'The wide photo on the About Us page.', true) +
       '</div></section>';
   }
 
@@ -321,7 +325,7 @@
     }
 
     if (t.id === 'add-work') {
-      var nw = { id: uniqueId('new-work'), title: '', summary: '', place: '', matter: '', layout: 'side', headline: '', description: '', closing: '', hidden: false, images: [], _autoId: true };
+      var nw = { id: uniqueId('new-work'), title: '', summary: '', place: '', matter: '', layout: 'side', categories: ['architecture'], headline: '', description: '', closing: '', hidden: false, images: [], _autoId: true };
       S.site.works.push(nw);
       setDirty(true);
       select(S.site.works.length - 1);
@@ -381,6 +385,10 @@
       w.id = uniqueId(t.value || w.title, w); t.value = w.id; setDirty(true);
     } else if (t.dataset.field === 'layout' && w) {
       w.layout = t.value; setDirty(true); renderList(); renderEditor();
+    } else if (t.dataset.cat && w) {
+      var on = Array.prototype.filter.call(document.querySelectorAll('[data-cat]'), function (x) { return x.checked; }).map(function (x) { return x.dataset.cat; });
+      if (!on.length) { t.checked = true; toast('A project needs at least one category.', 'err'); return; }
+      w.categories = on; setDirty(true); renderList();
     } else if (t.dataset.field === 'hidden' && w) {
       w.hidden = t.checked; setDirty(true); renderList(); renderEditor();
     } else if (t.dataset.act === 'add-files') {
