@@ -63,6 +63,8 @@
     wa: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.3-4.1A8.6 8.6 0 1 1 8 19.3z"/><path d="M9.2 8.6c.2 3 3.2 6 6.2 6.2l1-1.4-2-1-1 .8a5.6 5.6 0 0 1-2.6-2.6l.8-1-1-2z"/></svg>',
     call: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.4l1.6 4-2.1 1.4a11 11 0 0 0 6.7 6.7L16 14l4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16.2 16.2 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/></svg>',
     mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
+    play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+    pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
     close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
 
@@ -527,44 +529,48 @@
       return { title: q.title || '', note: q.note || '', frames: (q.frames || []).filter(function (f) { return f && f.src; }) };
     }).filter(function (q) { return q.frames.length; });
     var drawings = (w.drawings || []).filter(function (d) { return d && d.src; });
-    var stagesHTML = seqs.length ? '<section class="sec tight stages-sec" aria-label="Concept"><div class="wrap">' +
-      '<div class="sec-head"><p class="eyebrow">Concept</p><h2 class="h2">How the design came together</h2>' +
-      '<p class="small">' + (HOVER ? 'Click' : 'Tap') + ' the drawing to lay the next layer on top.</p></div>' +
-      seqs.map(function (q, qi) {
-        return '<div class="stage" data-stage="' + qi + '">' +
-          '<div class="stage-view" tabindex="0" role="button" aria-label="' + esc(q.title) + ': show the next layer">' +
-          q.frames.map(function (f, i) {
-            return '<img class="layer' + (i === 0 ? ' on' : '') + '" src="' + esc(f.src) + '" alt="' + esc(f.title || q.title + ' ' + (i + 1)) + '" loading="' + (qi === 0 && i < 2 ? 'eager' : 'lazy') + '" decoding="async">';
-          }).join('') +
-          '<span class="stage-n" data-n>01 / ' + ('0' + q.frames.length).slice(-2) + '</span>' +
-          '<span class="stage-tap" aria-hidden="true">' + (HOVER ? 'Click' : 'Tap') + ' for the next layer</span>' +
-          '<div class="stage-bar" aria-hidden="true">' + q.frames.map(function (f, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
-          '</div>' +
-          '<div class="stage-side"><div class="stage-head"><span class="small">' + ('0' + (qi + 1)).slice(-2) + '</span><h3 class="h3">' + esc(q.title) + '</h3>' +
-          (q.note ? '<p class="body">' + esc(q.note) + '</p>' : '') + '</div>' +
-          '<ol class="stage-steps">' + q.frames.map(function (f, i) {
-            return '<li><button type="button" data-step="' + i + '"' + (i === 0 ? ' aria-current="step"' : '') + '><span class="n">' + ('0' + (i + 1)).slice(-2) + '</span>' +
-              '<span class="t"><b>' + esc(f.title || 'Layer ' + (i + 1)) + '</b>' + (f.text ? '<small>' + esc(f.text) + '</small>' : '') + '</span></button></li>';
-          }).join('') + '</ol>' +
-          '<div class="stage-ctl"><button class="v-btn" type="button" data-sprev aria-label="Previous layer">' + I.left + '</button>' +
-          '<button class="btn btn-line" type="button" data-splay>Play layers</button>' +
-          '<button class="v-btn" type="button" data-snext aria-label="Next layer">' + I.arrow + '</button></div>' +
-          '</div></div>';
-      }).join('') + '</div></section>' : '';
+    // all concept sequences play in one viewer; frame k stays visible under frame k+1,
+    // so moving forward lays a stage on top and moving back lifts it off
+    var frames = [];
+    seqs.forEach(function (q, qi) { q.frames.forEach(function (f, i) { frames.push({ src: f.src, title: f.title || 'Stage ' + (i + 1), text: f.text || '', seq: q.title, qi: qi, first: i === 0 }); }); });
+    var pad2 = function (v) { return ('0' + v).slice(-2); };
+    var stagesHTML = frames.length ? '<section class="sec tight stages-sec" aria-label="Concept"><div class="wrap">' +
+      '<div class="sec-head row"><div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow">Concept</p><h2 class="h2">How the design came together</h2></div>' +
+      '<p class="small">' + (HOVER ? 'Click' : 'Tap') + ' the drawing — each stage is laid over the last.</p></div>' +
+      '<div class="stage" data-stage>' +
+      '<div class="stage-view" tabindex="0" role="button" aria-label="Concept drawings: show the next stage">' +
+      frames.map(function (f, i) {
+        return '<img class="layer' + (i === 0 ? ' on' : '') + '" src="' + esc(f.src) + '" alt="' + esc(f.seq + ': ' + f.title) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async">';
+      }).join('') +
+      '<span class="stage-n" data-n>01 / ' + pad2(frames.length) + '</span>' +
+      '<span class="stage-tap" aria-hidden="true">' + (HOVER ? 'Click' : 'Tap') + ' for the next stage</span>' +
+      '<span class="stage-cap" aria-live="polite"><small data-q></small><b data-t></b></span>' +
+      '<div class="stage-bar" aria-hidden="true">' + frames.map(function (f) { return '<i' + (f.first && f.qi ? ' class="gap"' : '') + '></i>'; }).join('') + '</div>' +
+      '</div>' +
+      '<div class="stage-row"><div class="stage-chips" role="group" aria-label="Concept sequences">' + seqs.map(function (q, qi) {
+        var start = 0; frames.some(function (f, k) { if (f.qi === qi) { start = k; return true; } return false; });
+        return '<button type="button" class="tab" data-jump="' + start + '" data-qi="' + qi + '">' + pad2(qi + 1) + ' ' + esc(q.title || 'Sequence') + ' <small>' + q.frames.length + '</small></button>';
+      }).join('') + '</div>' +
+      '<div class="stage-ctl"><button class="v-btn" type="button" data-sprev aria-label="Previous stage">' + I.left + '</button>' +
+      '<button class="v-btn" type="button" data-splay aria-label="Play all stages">' + I.play + '</button>' +
+      '<button class="v-btn" type="button" data-snext aria-label="Next stage">' + I.arrow + '</button></div></div>' +
+      '<p class="stage-text body" data-x></p>' +
+      '</div></div></section>' : '';
     var drawHTML = drawings.length ? '<section class="sec tight" style="padding-top:0" aria-label="Drawings"><div class="wrap">' +
       '<div class="sec-head row"><p class="h2">Drawings</p><p class="small">' + drawings.length + ' sheets · tap to enlarge</p></div>' +
       '<div class="dwg">' + drawings.map(function (d, i) {
         return '<figure><button type="button" data-dwg="' + i + '" aria-label="Open ' + esc(d.caption || 'drawing ' + (i + 1)) + ' larger"><img src="' + esc(d.src) + '" alt="' + esc(d.alt || d.caption || '') + '" loading="lazy" decoding="async"></button>' +
           (d.caption ? '<figcaption class="cap">' + esc(d.caption) + '</figcaption>' : '') + '</figure>';
       }).join('') + '</div></div></section>' : '';
+    var COLL = 8;
     var coll = imgs.map(function (im, i) {
-      return '<figure style="margin:0"><button type="button" data-lb="' + i + '" aria-label="Open photo ' + (i + 1) + ' larger"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '" loading="lazy"></button>' +
+      return '<figure style="margin:0"' + (i >= COLL ? ' class="more"' : '') + '><button type="button" data-lb="' + i + '" aria-label="Open photo ' + (i + 1) + ' larger"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '" loading="lazy"></button>' +
         (im.caption ? '<figcaption class="cap">' + esc(im.caption) + '</figcaption>' : '') + '</figure>';
     }).join('');
     var prev = works[(k - 1 + works.length) % works.length], next = works[(k + 1) % works.length];
     var pn = works.length > 1 ? '<nav class="pn" aria-label="More projects">' +
-      '<a href="project.html?id=' + encodeURIComponent(prev.id) + '"><span class="eyebrow">← Previous</span><span class="h3">' + esc(prev.title) + '</span></a>' +
-      '<a href="project.html?id=' + encodeURIComponent(next.id) + '"><span class="eyebrow">Next →</span><span class="h3">' + esc(next.title) + '</span></a></nav>' : '';
+      '<a href="project.html?id=' + encodeURIComponent(prev.id) + '"><span class="pn-img"><img src="' + esc((ordered(prev)[0] || {}).src || '') + '" alt="" loading="lazy"></span><span class="eyebrow">← Previous</span><span class="h3">' + esc(prev.title) + '</span></a>' +
+      '<a href="project.html?id=' + encodeURIComponent(next.id) + '"><span class="pn-img"><img src="' + esc((ordered(next)[0] || {}).src || '') + '" alt="" loading="lazy"></span><span class="eyebrow">Next →</span><span class="h3">' + esc(next.title) + '</span></a></nav>' : '';
 
     box.innerHTML =
       '<section class="phead"><div class="wrap"><div class="phead-text">' +
@@ -590,7 +596,8 @@
 
       '<section class="sec tight" style="padding-top:0"><div class="wrap">' +
       '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px"><p class="h2">Collection</p><p class="small">' + imgs.length + ' photos · tap to enlarge</p></div>' +
-      '<div class="coll">' + coll + '</div>' +
+      '<div class="coll" id="coll">' + coll + '</div>' +
+      (imgs.length > COLL ? '<div class="coll-more"><button class="btn btn-line" type="button" data-more aria-expanded="false" aria-controls="coll">View all ' + imgs.length + ' photos <small>+' + (imgs.length - COLL) + '</small></button></div>' : '') +
       '<div style="margin-top:56px">' + pn + '</div></div></section>';
 
     var vbox = $('.viewer', box);
@@ -614,8 +621,15 @@
     box.addEventListener('click', function (e) {
       var t = e.target.closest('[data-dwg]');
       if (t) lightbox(drawings, +t.getAttribute('data-dwg'));
+      var m = e.target.closest('[data-more]');
+      if (m) {
+        var c = $('#coll'), open = !c.classList.contains('open');
+        c.classList.toggle('open', open); m.setAttribute('aria-expanded', open);
+        m.innerHTML = open ? 'Show fewer photos' : 'View all ' + imgs.length + ' photos <small>+' + (imgs.length - COLL) + '</small>';
+        if (!open) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
-    $$('[data-stage]', box).forEach(function (el) { Stages(el); });
+    $$('[data-stage]', box).forEach(function (el) { Stages(el, frames); });
     vbox.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') s.go(s.i - 1, true);
       if (e.key === 'ArrowRight') s.go(s.i + 1, true);
@@ -631,24 +645,29 @@
   /* ---------- concept stages: drawings laid one on top of the next ----------
      Every frame of a sequence has the same size and framing, so frame i fades in
      exactly over frame i-1 and the drawing seems to grow layer by layer. */
-  function Stages(el) {
-    var view = $('.stage-view', el), layers = $$('.layer', view), steps = $$('[data-step]', el), bars = $$('.stage-bar i', el);
+  function Stages(el, frames) {
+    var view = $('.stage-view', el), layers = $$('.layer', view), bars = $$('.stage-bar i', el), chips = $$('[data-jump]', el);
     var n = layers.length, idx = 0, timer = null, playBtn = $('[data-splay]', el);
     function pad2(v) { return ('0' + v).slice(-2); }
     function go(i) {
       i = Math.max(0, Math.min(n - 1, i)); idx = i;
-      layers.forEach(function (l, k) { l.classList.toggle('on', k <= i); l.classList.toggle('top', k === i); });
+      var f = frames[i];
+      layers.forEach(function (l, k) { l.classList.toggle('on', k <= i); });
       bars.forEach(function (b, k) { b.classList.toggle('on', k <= i); });
-      steps.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('past', k < i); });
+      chips.forEach(function (c) { if (+c.getAttribute('data-qi') === f.qi) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
       $('[data-n]', el).textContent = pad2(i + 1) + ' / ' + pad2(n);
+      $('[data-q]', el).textContent = f.seq;
+      $('[data-t]', el).textContent = f.title;
+      $('[data-x]', el).textContent = f.text;
       el.classList.toggle('end', i === n - 1);
+      if (layers[i + 1]) layers[i + 1].loading = 'eager';
     }
-    function stop() { clearInterval(timer); timer = null; playBtn.textContent = 'Play layers'; el.classList.remove('playing'); }
+    function stop() { clearInterval(timer); timer = null; playBtn.innerHTML = I.play; playBtn.setAttribute('aria-label', 'Play all stages'); el.classList.remove('playing'); }
     function play() {
       if (timer) { stop(); return; }
       if (idx === n - 1) go(0);
-      playBtn.textContent = 'Pause'; el.classList.add('playing');
-      timer = setInterval(function () { if (idx >= n - 1) stop(); else go(idx + 1); }, 1700);
+      playBtn.innerHTML = I.pause; playBtn.setAttribute('aria-label', 'Pause'); el.classList.add('playing');
+      timer = setInterval(function () { if (idx >= n - 1) stop(); else go(idx + 1); }, 1600);
     }
     function next() { stop(); go(idx === n - 1 ? 0 : idx + 1); }
     view.addEventListener('click', next);
@@ -656,17 +675,16 @@
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(idx - 1); }
     });
-    steps.forEach(function (b) { b.addEventListener('click', function () { stop(); go(+b.getAttribute('data-step')); }); });
+    chips.forEach(function (c) { c.addEventListener('click', function () { stop(); go(+c.getAttribute('data-jump')); }); });
     $('[data-sprev]', el).addEventListener('click', function () { stop(); go(idx - 1); });
     $('[data-snext]', el).addEventListener('click', function () { stop(); go(idx + 1); });
     playBtn.addEventListener('click', play);
-    var x0 = null, swiped = false;
-    view.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; swiped = false; }, { passive: true });
+    var x0 = null;
+    view.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     view.addEventListener('touchend', function (e) {
       if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 40) { swiped = true; stop(); go(idx + (dx < 0 ? 1 : -1)); e.preventDefault(); }
+      if (Math.abs(dx) > 40) { stop(); go(idx + (dx < 0 ? 1 : -1)); e.preventDefault(); }
     });
-    // load the remaining layers once the viewer is close, so clicks never wait
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (en) {
         if (en.some(function (x) { return x.isIntersecting; })) { layers.forEach(function (l) { l.loading = 'eager'; }); io.disconnect(); }
@@ -740,6 +758,32 @@
   }
 
   forms();
+
+  /* ---------- snappy navigation: fetch a page as soon as someone shows intent ---------- */
+  var pre = {};
+  function prefetch(e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !/\.html$|\/$/.test(u.pathname) || pre[u.pathname]) return;
+    pre[u.pathname] = 1;
+    var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname; document.head.appendChild(l);
+  }
+  document.addEventListener('pointerover', prefetch, { passive: true });
+  document.addEventListener('touchstart', prefetch, { passive: true });
+
+  // thin progress line on long project pages
+  if (PAGE === 'project') {
+    document.body.insertAdjacentHTML('beforeend', '<div class="readbar" aria-hidden="true"><i></i></div>');
+    var rb = $('.readbar i'), rbq = false;
+    window.addEventListener('scroll', function () {
+      if (rbq) return; rbq = true;
+      requestAnimationFrame(function () {
+        rbq = false;
+        var h = document.documentElement.scrollHeight - innerHeight;
+        rb.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
+      });
+    }, { passive: true });
+  }
 
   /* ---------- content ---------- */
   function applySettings(raw) {
