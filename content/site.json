@@ -341,7 +341,9 @@
           "caption": "Toilet",
           "alt": "venugopalan residence: toilet"
         }
-      ]
+      ],
+      "ratio": "landscape",
+      "fit": "fill"
     },
     {
       "id": "ram-earth",
@@ -395,7 +397,9 @@
       "categories": [
         "architecture"
       ],
-      "featured": true
+      "featured": true,
+      "ratio": "landscape",
+      "fit": "fill"
     },
     {
       "id": "mele-kudi",
@@ -428,7 +432,9 @@
       ],
       "categories": [
         "architecture"
-      ]
+      ],
+      "ratio": "landscape",
+      "fit": "fill"
     },
     {
       "id": "reuse",
@@ -466,7 +472,9 @@
       ],
       "categories": [
         "architecture"
-      ]
+      ],
+      "ratio": "landscape",
+      "fit": "fill"
     },
     {
       "id": "matter-in-its-naked-form",
@@ -494,7 +502,9 @@
       ],
       "categories": [
         "architecture"
-      ]
+      ],
+      "ratio": "landscape",
+      "fit": "fill"
     }
   ],
   "settings": {
@@ -521,6 +531,11 @@
       "message": "",
       "hiringOn": false,
       "hiringRoles": "Interior Designer "
+    },
+    "maintenance": {
+      "on": true,
+      "message": "",
+      "until": ""
     }
   },
   "fields": [
