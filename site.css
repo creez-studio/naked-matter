@@ -643,3 +643,24 @@ body[data-page=home] .loader{display:none}           /* the intro is Home's load
 .viewer{cursor:pointer;touch-action:pan-y}
 @media (max-width:760px){.viewer{aspect-ratio:var(--r,3/2);max-height:72vh}}
 .coll button{aspect-ratio:var(--r,4/3)}
+
+/* ---------- project cards: slow zoom on hover ---------- */
+@media (hover:hover){
+  .card-media .slide.on{transition:opacity .8s ease,transform .9s cubic-bezier(.45,0,.2,1)}
+  .card:hover .card-media .slide.on,.card:focus-within .card-media .slide.on{transform:scale(1.06)}
+  .card-text .h3,.card-text h3{transition:color .3s ease}
+  .card:hover .card-text .h3,.card:hover .card-text h3{color:var(--clay)}
+}
+
+/* ---------- maintenance screen ---------- */
+.nm-maint body{overflow:hidden}
+#maint{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:32px 20px;overflow:auto;background:#15120F;color:#F4EFE8;text-align:center}
+.mt-in{max-width:560px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.mt-in img{width:120px;height:auto;margin-bottom:12px}
+#maint .eyebrow{color:var(--clay)}
+.mt-h{margin:0;font-family:var(--serif,inherit);font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:400}
+.mt-p{margin:0;opacity:.75;line-height:1.6}
+.mt-until{margin:0;font-size:var(--t-xs);letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.mt-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.mt-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,239,232,.3);color:#F4EFE8;font-size:var(--t-xs);letter-spacing:.06em;text-decoration:none;transition:background .2s,color .2s}
+.mt-btn:hover{background:#F4EFE8;color:#15120F}

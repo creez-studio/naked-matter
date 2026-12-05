@@ -51,7 +51,7 @@
     return w.images[0] || null;
   }
   function curWork() { return typeof S.sel === 'number' ? S.site.works[S.sel] : null; }
-  var SECTIONS = ['page', 'fields', 'team', 'contact', 'careers'];
+  var SECTIONS = ['page', 'fields', 'team', 'contact', 'careers', 'maint'];
 
   /* ---------- feedback ---------- */
   function toast(msg, kind) {
@@ -131,6 +131,7 @@
     st.careers.showTab = st.careers.showTab !== false; st.careers.portalOpen = st.careers.portalOpen !== false;
     if (['hidden', 'accepting', 'closed', 'full'].indexOf(st.careers.internship) < 0) st.careers.internship = 'hidden';
     st.careers.hiringOn = !!st.careers.hiringOn; st.careers.hiringRoles = st.careers.hiringRoles || '';
+    st.maintenance = Object.assign({ on: false, message: '', until: '' }, st.maintenance || {}); st.maintenance.on = !!st.maintenance.on;
     var t = site.team = site.team || {};
     var f = t.founders = t.founders || {};
     f.quote = f.quote || ''; f.text = f.text || '';
@@ -344,6 +345,8 @@
     SECTIONS.forEach(function (k) { var b = $('#nav-' + k); if (b) { b.classList.toggle('on', S.sel === k); b.setAttribute('aria-current', S.sel === k); } });
     var cs = S.site.settings.careers, cst = $('#nav-careers .wl-sub');
     if (cst) cst.textContent = !cs.showTab ? 'Job tab removed' : !cs.portalOpen ? 'Portal closed' : 'Portal open' + (cs.internship !== 'hidden' ? ' · interns: ' + { accepting: 'accepting', closed: 'not now', full: 'slots full' }[cs.internship] : '');
+    var mst = $('#nav-maint .wl-sub'), mon = S.site.settings.maintenance.on;
+    if (mst) { mst.textContent = mon ? 'ON — visitors see the notice' : 'Off — website is open'; $('#nav-maint').classList.toggle('alert', mon); }
     var nav = $('#nav-page');
     var ht = thumb(S.site.heroImage.src);
     nav.querySelector('.ph0, img').outerHTML = ht ? '<img src="' + esc(ht) + '" alt="" style="width:52px;height:40px;object-fit:cover;border-radius:6px;flex:none">' : '<span class="ph0"></span>';
@@ -499,6 +502,15 @@
       '<label class="f"><span>Studio location</span><input type="text" data-set="contact.location" value="' + esc(c.location) + '" placeholder="Kasaragod, Kerala"></label>' +
       '</div></section>';
   }
+  function maintHTML() {
+    var m = S.site.settings.maintenance;
+    return '<div class="ed-head"><div><p class="kicker">Every page</p><h1 class="serif">Maintenance mode</h1></div></div>' +
+      '<section class="card"><h2 class="serif">Close the website for a while</h2><p class="hint">While this is on, visitors see a short notice with your email, phone, WhatsApp and Instagram (from Contact details) instead of the website. Turn it on, publish, update your projects, then turn it off and publish again. It takes effect within seconds.</p>' +
+      '<label class="check"><input type="checkbox" data-set="maintenance.on"' + (m.on ? ' checked' : '') + '> <span><b>Website under maintenance</b></span></label>' +
+      '<label class="f"><span>Message to visitors (optional)</span><textarea rows="3" data-set="maintenance.message" placeholder="We are adding new projects and details. Please check back soon. For anything urgent, reach the studio directly.">' + esc(m.message) + '</textarea></label>' +
+      '<label class="f"><span>Back by (optional)</span><input type="text" data-set="maintenance.until" value="' + esc(m.until) + '" placeholder="e.g. Monday 10 am"></label>' +
+      '<p class="hint">To check the real website while it is closed, open it with <b>?preview</b> at the end of the address, e.g. <a href="../index.html?preview" target="_blank" rel="noopener">index.html?preview</a>.</p></section>';
+  }
   function careersHTML() {
     var k = S.site.settings.careers;
     function radio(v, label, note) {
@@ -589,6 +601,7 @@
     if (S.sel === 'fields') { ed.innerHTML = fieldsHTML(); return; }
     if (S.sel === 'contact') { ed.innerHTML = contactHTML(); return; }
     if (S.sel === 'careers') { ed.innerHTML = careersHTML(); return; }
+    if (S.sel === 'maint') { ed.innerHTML = maintHTML(); return; }
     if (S.sel === 'team') { ed.innerHTML = teamHTML(); return; }
     var w = curWork();
     if (!w) { S.sel = 'page'; return renderEditor(); }
@@ -770,6 +783,7 @@
       S.site.settings.contact.phones[+t.dataset.i].whatsapp = t.checked; setDirty(true);
     } else if (t.dataset.set && (t.type === 'checkbox' || t.type === 'radio')) {
       setPath(t.dataset.set, t.type === 'checkbox' ? t.checked : t.value);
+      if (t.dataset.set === 'maintenance.on') renderList();
       setDirty(true); renderList(); renderEditor();
     } else if (t.dataset.act === 'li-add' && w) {
       var L = listOf(w, t.dataset.list), files = Array.prototype.slice.call(t.files), n0 = 0;
@@ -913,7 +927,7 @@
       setDirty(false);
       renderList(); renderEditor();
       status('Published ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      toast('Published. The website updates in about a minute.', 'ok');
+      toast('Published — live on the website now. Just refresh it. (New photos may take a minute to show everywhere.)', 'ok');
     } catch (err) {
       status('Not published');
       toast(err.message || String(err), 'err');

@@ -51,6 +51,7 @@
       jobs: k.showTab !== false, portal: k.showTab !== false && k.portalOpen !== false,
       intern: ['accepting', 'closed', 'full'].indexOf(k.internship) >= 0 ? k.internship : 'hidden',
       internDuration: k.internDuration || '', jobsMsg: k.message || '',
+      maint: (function (m) { m = s.maintenance || {}; return { on: !!m.on, msg: m.message || '', until: m.until || '' }; })(),
       hiring: k.hiringOn ? String(k.hiringRoles || '').split(/\n|,/).map(function (r) { return r.trim(); }).filter(Boolean) : []
     };
   }
@@ -921,18 +922,54 @@
     }, { passive: true });
   }
 
+  /* ---------- maintenance mode (editor → Maintenance) ---------- */
+  // add ?preview to any address to see the real site while it is switched on
+  var PREVIEW = /[?&]preview\b/.test(location.search);
+  try { if (PREVIEW) sessionStorage.setItem('nm_preview', '1'); else if (sessionStorage.getItem('nm_preview')) PREVIEW = true; } catch (e) {}
+  function maintenance() {
+    var m = SET.maint, el = document.getElementById('maint');
+    if (!m.on || PREVIEW) { if (el) { el.parentNode.removeChild(el); document.documentElement.classList.remove('nm-maint'); } return; }
+    var links = '<a class="mt-btn" href="mailto:' + esc(SET.email) + '">Email ' + esc(SET.email) + '</a>' +
+      SET.phones.map(function (p) { return '<a class="mt-btn" href="tel:' + p.tel + '">Call ' + esc(p.show) + '</a>' + (p.wa ? '<a class="mt-btn" href="https://wa.me/' + p.wa + '" target="_blank" rel="noopener">WhatsApp</a>' : ''); }).join('') +
+      (SET.igUrl ? '<a class="mt-btn" href="' + SET.igUrl + '" target="_blank" rel="noopener">Instagram @' + esc(SET.ig) + '</a>' : '');
+    var html = '<div class="mt-in"><img src="images/logo-mark-white.png" alt="naked matter" width="150" height="78">' +
+      '<p class="eyebrow">Under maintenance</p><h1 class="mt-h">We are updating the website.</h1>' +
+      '<p class="mt-p">' + esc(m.msg || 'We are adding new projects and details. Please check back soon. For anything urgent, reach the studio directly.') + '</p>' +
+      (m.until ? '<p class="mt-until">Back by ' + esc(m.until) + '</p>' : '') +
+      '<div class="mt-links">' + links + '</div></div>';
+    if (!el) { el = document.createElement('div'); el.id = 'maint'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+    el.innerHTML = html;
+    document.documentElement.classList.add('nm-maint');
+  }
+  maintenance();
+
   /* ---------- content ---------- */
   function applySettings(raw) {
     var n = norm(raw);
     try { localStorage.setItem('nm_settings', JSON.stringify(raw || null)); } catch (e) {}
     if (JSON.stringify(n) === JSON.stringify(SET)) return;
     SET = n;
+    maintenance();
     drawChrome(true);
     pageContact();
   }
   if (PAGE === 'home') drawFields(null, null);
-  fetch('content/site.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  function local() { return fetch('content/site.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function fresh() {
+    try { var c = JSON.parse(sessionStorage.getItem('nm_fresh') || 'null'); if (c && Date.now() - c.t < 30000) return Promise.resolve(c.d); } catch (e) {}
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
+    return fetch('https://api.github.com/repos/creez-studio/naked-matter/contents/content/site.json?ref=main&t=' + Date.now(),
+      { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store', signal: ctl && ctl.signal })
+      .then(function (r) { clearTimeout(tm); if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { try { sessionStorage.setItem('nm_fresh', JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} return d; });
+  }
+  // a photo published seconds ago may not be on the site yet: show it from GitHub meanwhile
+  document.addEventListener('error', function (e) {
+    var im = e.target, src = im && im.getAttribute && im.getAttribute('src');
+    if (!im || im.tagName !== 'IMG' || !src || /^(https?:|data:)/.test(src) || im.dataset.gh) return;
+    im.dataset.gh = 1; im.src = 'https://raw.githubusercontent.com/creez-studio/naked-matter/main/' + src.replace(/^\.?\//, '');
+  }, true);
+  (location.protocol === 'https:' ? fresh().catch(local) : local())
     .then(function (data) {
       var works = visible(data);
       applySettings(data.settings);

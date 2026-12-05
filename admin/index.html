@@ -167,6 +167,7 @@ main#editor{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:
 .ratio.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .ratio.on .ratio-box{background:var(--clay,#9C4322)}
 .ratio:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.nav-item.alert .wl-sub{color:#b3261e;font-weight:600}
 </style>
 </head>
 <body>
@@ -221,6 +222,7 @@ main#editor{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:
       <button type="button" class="nav-item" id="nav-team" data-sel="team"><span class="ph0 ic0" aria-hidden="true">◎</span><span class="wl-text"><span class="wl-title">Team</span><span class="wl-sub">Founders and the crew</span></span></button>
       <button type="button" class="nav-item" id="nav-contact" data-sel="contact"><span class="ph0 ic0" aria-hidden="true">@</span><span class="wl-text"><span class="wl-title">Contact details</span><span class="wl-sub">Email, phones, Instagram</span></span></button>
       <button type="button" class="nav-item" id="nav-careers" data-sel="careers"><span class="ph0 ic0" aria-hidden="true">✦</span><span class="wl-text"><span class="wl-title">Careers &amp; interns</span><span class="wl-sub">Job tab and internship status</span></span></button>
+      <button type="button" class="nav-item" id="nav-maint" data-sel="maint"><span class="ph0 ic0" aria-hidden="true">!</span><span class="wl-text"><span class="wl-title">Maintenance mode</span><span class="wl-sub">Off — website is open</span></span></button>
       <h3>Works</h3>
       <ol class="wl" id="work-list"></ol>
       <button type="button" class="btn" id="add-work" style="margin-top:6px">+ Add a work</button>
