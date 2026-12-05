@@ -232,19 +232,30 @@
     }
     var w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
     spec = SPECS[spec] || spec || SPECS.photo;
-    if (Math.max(w, h) < spec.min || (spec.minW && (w < spec.minW || h < spec.minH))) {
-      throw new Error(file.name + ' is too small (' + w + ' × ' + h + ' px). ' + spec.label + ' needs at least ' + (spec.minW ? spec.minW + ' × ' + spec.minH : spec.min + ' px on the long side') + '.');
+    // the largest crop of the frame's shape that fits in this photo
+    var cw = spec.ratio && !spec.pad ? Math.min(w, h * spec.ratio) : w, ch = spec.ratio && !spec.pad ? cw / spec.ratio : h;
+    if (Math.max(w, h) < (spec.min || 0) || (spec.minW && (cw < spec.minW - 1 || ch < spec.minH - 1))) {
+      throw new Error(file.name + ' is too small (' + w + ' × ' + h + ' px' + (spec.minW && (w >= spec.minW && h >= spec.minH) ? ', only ' + Math.round(cw) + ' × ' + Math.round(ch) + ' px once cropped to this shape' : '') + '). ' +
+        spec.label + ' needs at least ' + (spec.minW ? spec.minW + ' × ' + spec.minH + ' px' : spec.min + ' px on the long side') + '. A blurry, stretched photo would show on the website.');
     }
     var c = document.createElement('canvas'), ctx;
-    if (spec.ratio) {
-      var r = await cropDialog(src, spec);
-      if (!r) throw new Error('Upload cancelled.');
+    if (spec.pad) {
+      // never cropped: the whole image sits on white inside the frame
       c.width = spec.outW; c.height = spec.outH; ctx = c.getContext('2d');
+      ctx.fillStyle = spec.pad; ctx.fillRect(0, 0, c.width, c.height);
+      var f = Math.min(c.width / w, c.height / h), dw = w * f, dh = h * f;
+      ctx.drawImage(src, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    } else if (spec.ratio) {
+      var r = spec.batch && spec.batch.auto ? { x: (w - cw) / 2, y: (h - ch) / 2, w: cw, h: ch } : await cropDialog(src, spec);
+      if (!r) throw new Error('Upload cancelled.');
+      // same shape always; never enlarged (a smaller crop keeps its own size)
+      c.width = Math.min(spec.outW, Math.round(r.w)); c.height = Math.round(c.width * spec.outH / spec.outW); ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
     } else {
       var k = Math.min(1, spec.max / Math.max(w, h));
       c.width = Math.round(w * k); c.height = Math.round(h * k); ctx = c.getContext('2d');
-      if (spec.flat) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(src, 0, 0, c.width, c.height);
     }
     // WebP where the browser can make it (much smaller), JPEG otherwise
@@ -263,15 +274,24 @@
      slots with a ratio open the crop tool so the layout never gets a wrong shape */
   var SPECS = {
     photo: { label: 'A project photo', min: 1200, max: 2400, hint: 'Landscape or portrait · at least 1200 px on the long side (best 2400 px) · up to 25 MB · saved as WebP, max 2400 px.' },
-    drawing: { label: 'A drawing', min: 1200, max: 2400, q: 0.9, hint: 'PNG or JPG · at least 1200 px wide (best 2400 px) · white background · saved as WebP.' },
-    frame: { label: 'A concept frame', min: 1200, max: 1600, q: 0.9, hint: 'All frames of one sequence must be exported at the same size and framing (e.g. 1600 × 1000 px) · not cropped here, so layers stay aligned.' },
-    hero: { label: 'The hero photo', min: 1920, max: 2400, hint: 'Landscape · at least 1920 px wide (best 2400 × 1500 px) · the edges may be cut on phones, keep the subject central.' },
+    drawing: { label: 'A drawing', min: 1200, pad: '#ffffff', ratio: 4 / 3, outW: 2400, outH: 1800, q: 0.9, hint: 'Frame 4 : 3 · at least 1200 px on the long side (best 2400 px) · never cropped: the whole drawing is placed on white to fit 4 : 3 · saved 2400 × 1800 px WebP.' },
+    frame: { label: 'A concept frame', min: 1200, pad: '#ffffff', ratio: 16 / 10, outW: 1600, outH: 1000, q: 0.9, hint: 'Frame 16 : 10 · at least 1200 px wide · export every frame of a sequence at the same size (best 1600 × 1000 px) · never cropped, placed on white to fit, so the layers stay aligned.' },
+    hero: { label: 'The hero photo', min: 1920, ratio: 16 / 9, outW: 2400, outH: 1350, minW: 1920, minH: 1080, hint: 'Wide 16 : 9 · at least 1920 × 1080 px · you crop it after choosing · keep the subject central, phones show the middle part · saved 2400 × 1350 px WebP.' },
     studio: { label: 'The studio photo', min: 1600, ratio: 2, outW: 2400, outH: 1200, minW: 1600, minH: 800, hint: 'Wide 2 : 1 · at least 1600 × 800 px · you crop it after choosing · saved 2400 × 1200 px WebP.' },
     field: { label: 'A field photo', min: 1000, ratio: 0.8, outW: 1200, outH: 1500, minW: 800, minH: 1000, hint: 'Portrait 4 : 5 · at least 800 × 1000 px · you crop it after choosing · saved 1200 × 1500 px WebP.' },
     founders: { label: 'The founders photo', min: 1100, ratio: 0.8, outW: 1200, outH: 1500, minW: 900, minH: 1125, hint: 'Portrait 4 : 5 · at least 900 × 1125 px · you crop it after choosing · saved 1200 × 1500 px WebP.' },
     portrait: { label: 'A team portrait', min: 750, ratio: 0.8, outW: 900, outH: 1125, minW: 600, minH: 750, hint: 'Portrait 4 : 5, plain background, head and shoulders · at least 600 × 750 px · cropped here · shown in black and white.' }
   };
-  function specHint(k) { return '<p class="spec">' + esc(SPECS[k].hint) + '</p>'; }
+  function specHint(k) { return '<p class="spec">' + esc((typeof k === 'string' ? SPECS[k] : k).hint) + '</p>'; }
+  // project photos follow the project's image format (Image format card)
+  function photoSpec(w, batch) {
+    var R = RATIOS[w.ratio] || RATIOS.landscape, ab = R.r.split('/'), r = ab[0] / ab[1];
+    if (w.fit === 'whole') return { label: 'A project photo', min: 1200, max: 2400, hint: 'Any shape (whole photos are shown) · at least 1200 px on the long side (best 2400 px) · up to 25 MB · saved as WebP, max 2400 px.' };
+    var oW = r >= 1 ? 2400 : Math.round(2400 * r), oH = r >= 1 ? Math.round(2400 / r) : 2400;
+    var mW = r >= 1 ? 1200 : Math.round(1200 * r), mH = r >= 1 ? Math.round(1200 / r) : 1200;
+    return { label: 'A project photo · ' + R.name, min: 0, ratio: r, outW: oW, outH: oH, minW: mW, minH: mH, batch: batch,
+      hint: R.name + ' (this project’s format) · at least ' + mW + ' × ' + mH + ' px after cropping · up to 25 MB · you crop each photo after choosing · saved ' + oW + ' × ' + oH + ' px WebP.' };
+  }
 
   // crop tool: drag to move, slider or wheel to zoom; returns the source rectangle
   function cropDialog(src, spec) {
@@ -282,8 +302,10 @@
       box.innerHTML = '<div class="crop-box" role="dialog" aria-modal="true" aria-label="Crop photo"><p class="kicker">Crop · ' + esc(spec.label) + '</p>' +
         '<div class="crop-frame" style="aspect-ratio:' + spec.ratio + ';width:min(100%,calc(60vh * ' + spec.ratio + '))"><canvas></canvas></div>' +
         '<label class="crop-zoom"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="1"></label>' +
-        '<p class="hint">Drag the photo to position it. Saved as ' + spec.outW + ' × ' + spec.outH + ' px.</p>' +
-        '<div class="crop-act"><button type="button" class="btn ghost" data-c="0">Cancel</button><button type="button" class="btn" data-c="1">Use this crop</button></div></div>';
+        '<p class="hint">Drag the photo to position it. Saved as ' + spec.outW + ' × ' + spec.outH + ' px. <span class="crop-px"></span></p>' +
+        '<div class="crop-act"><button type="button" class="btn ghost" data-c="0">' + (spec.batch && spec.batch.n > 1 ? 'Skip this photo' : 'Cancel') + '</button>' +
+        (spec.batch && spec.batch.n > 1 ? '<button type="button" class="btn ghost" data-c="2">Centre-crop the rest</button>' : '') +
+        '<button type="button" class="btn" data-c="1">Use this crop</button></div></div>';
       document.body.appendChild(box);
       var cv = box.querySelector('canvas'), frame = box.querySelector('.crop-frame'), zoom = box.querySelector('input');
       var z = 1, cx = w / 2, cy = h / 2, FW, FH, s0, dpr = window.devicePixelRatio || 1;
@@ -294,8 +316,10 @@
       }
       function draw() {
         FW = frame.clientWidth; FH = frame.clientHeight; s0 = Math.max(FW / w, FH / h);
+        var zmax = Math.max(1, Math.min(3, spec.minW ? FW / (s0 * spec.minW) : 3)); zoom.max = zmax; z = Math.min(z, zmax);
         cv.width = Math.round(FW * dpr); cv.height = Math.round(FH * dpr);
         var r = rect(); cv.getContext('2d').drawImage(src, r.x, r.y, r.w, r.h, 0, 0, cv.width, cv.height);
+        box.querySelector('.crop-px').textContent = 'Using ' + Math.round(r.w) + ' × ' + Math.round(r.h) + ' px of your photo' + (z >= zmax - 0.001 && zmax < 3 ? ' (closest zoom that stays sharp)' : '') + '.';
       }
       var drag = null;
       cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
@@ -304,10 +328,14 @@
         cx -= (e.clientX - drag.x) / sc; cy -= (e.clientY - drag.y) / sc; drag = { x: e.clientX, y: e.clientY }; draw();
       });
       cv.addEventListener('pointerup', function () { drag = null; });
-      cv.addEventListener('wheel', function (e) { e.preventDefault(); z = Math.min(3, Math.max(1, z - e.deltaY / 500)); zoom.value = z; draw(); }, { passive: false });
+      cv.addEventListener('wheel', function (e) { e.preventDefault(); z = Math.min(+zoom.max, Math.max(1, z - e.deltaY / 500)); zoom.value = z; draw(); }, { passive: false });
       zoom.addEventListener('input', function () { z = +zoom.value; draw(); });
       function done(ok) { var r = ok ? rect() : null; document.body.removeChild(box); resolve(r); }
-      box.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1'); });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-c]'); if (!b) return;
+        if (b.dataset.c === '2') { spec.batch.auto = true; z = 1; cx = w / 2; cy = h / 2; }
+        done(b.dataset.c !== '0');
+      });
       box.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(false); });
       requestAnimationFrame(draw);
       box.querySelector('[data-c="1"]').focus();
@@ -316,13 +344,13 @@
   async function addFiles(files) {
     var w = curWork(); if (!w || !files.length) return;
     status('Preparing ' + files.length + (files.length > 1 ? ' photos…' : ' photo…'));
-    var added = 0;
+    var added = 0, batch = { n: files.length, auto: false };
     for (var i = 0; i < files.length; i++) {
       try {
-        var src = await readImage(files[i], 'photo');
+        var src = await readImage(files[i], photoSpec(w, batch));
         w.images.push({ src: src, caption: '', alt: '', cover: false });
         added++;
-      } catch (e) { toast(e.message, 'err'); }
+      } catch (e) { if (e.message !== 'Upload cancelled.') toast(e.message, 'err'); }
     }
     status('');
     if (added) { setDirty(true); renderList(); renderEditor(); toast(added + (added > 1 ? ' photos added.' : ' photo added.') + ' They go online when you publish.'); }
@@ -375,6 +403,7 @@
       '<div class="im-actions">' +
       '<button type="button" class="btn sm ghost" data-act="cover" data-i="' + j + '" aria-pressed="' + isCover + '"' + (isCover ? ' disabled' : '') + '>Make cover</button>' +
       '<label class="btn sm ghost">Replace<input type="file" accept="image/*" data-act="replace" data-i="' + j + '" hidden></label>' +
+      (w.fit === 'whole' || !t ? '' : '<button type="button" class="btn sm ghost" data-act="recrop" data-i="' + j + '">Re-crop</button>') +
       '<span class="sp"></span>' +
       '<button type="button" class="ic" data-act="img-move" data-dir="-1" data-i="' + j + '" aria-label="Move photo ' + (j + 1) + ' earlier"' + (j === 0 ? ' disabled' : '') + '>←</button>' +
       '<button type="button" class="ic" data-act="img-move" data-dir="1" data-i="' + j + '" aria-label="Move photo ' + (j + 1) + ' later"' + (j === w.images.length - 1 ? ' disabled' : '') + '>→</button>' +
@@ -440,10 +469,11 @@
         return '<label class="ratio' + (w.ratio === k ? ' on' : '') + '"><input type="radio" name="ratio" data-field="ratio" value="' + k + '"' + (w.ratio === k ? ' checked' : '') + '>' +
           '<span class="ratio-box" style="aspect-ratio:' + R.r + '"></span><b>' + R.name + '</b><small>' + R.note + '</small></label>';
       }).join('') + '</div>' +
-      '<label class="check"><input type="checkbox" data-field="fit"' + (w.fit === 'whole' ? ' checked' : '') + '> <span><b>Show each whole photo</b> — no cropping; photos of another shape get plain margins</span></label></section>' +
+      '<label class="check"><input type="checkbox" data-field="fit"' + (w.fit === 'whole' ? ' checked' : '') + '> <span><b>Show each whole photo</b> — no cropping; photos of another shape get plain margins</span></label>' +
+      '<p class="hint">New photos are cropped to this shape when you add them. Changed the format later? Use <b>Re-crop</b> on each photo below.</p></section>' +
 
       '<section class="card"><h2 class="serif">Photos</h2>' +
-      '<p class="hint">Drag photos in, or use Add photos. The cover photo shows first on the project card and page; this order is the slideshow order.</p>' + specHint('photo') +
+      '<p class="hint">Drag photos in, or use Add photos. The cover photo shows first on the project card and page; this order is the slideshow order.</p>' + specHint(photoSpec(w)) +
       '<div class="drop" data-drop="">' +
       (w.images.length ? '<div class="imgs">' + w.images.map(function (im, j) { return imageCard(im, j, w); }).join('') + '</div>'
         : '<div class="empty">No photos yet. Drop them here.</div>') +
@@ -644,6 +674,15 @@
       setDirty(true);
       select(S.site.works.length ? Math.max(0, S.sel - 1) : 'page');
       toast('Work deleted. Publish to remove it from the website.');
+    } else if (act === 'recrop' && w) {
+      (async function (im) {
+        try {
+          var b = await (await fetch(thumb(im.src))).blob();
+          var sp = Object.assign(photoSpec(w), { minW: 0, minH: 0, label: 'Re-crop · ' + RATIOS[w.ratio].name });
+          im.src = await readImage(new File([b], 'photo-' + (j + 1) + '.webp', { type: b.type || 'image/webp' }), sp);
+          setDirty(true); renderList(); renderEditor(); toast('Photo re-cropped. It goes online when you publish.');
+        } catch (err) { if (err.message !== 'Upload cancelled.') toast('Could not re-crop: ' + err.message, 'err'); }
+      })(w.images[j]);
     } else if (act === 'cover' && w) {
       w.images.forEach(function (im, k) { im.cover = k === j; });
       setDirty(true); renderList(); renderEditor();
@@ -803,19 +842,19 @@
       t.value = '';
     } else if (t.dataset.act === 'replace-field' && t.files[0]) {
       try { S.site.fields[+t.dataset.i].image.src = await readImage(t.files[0], 'field'); setDirty(true); renderEditor(); toast('Photo replaced. It goes online when you publish.'); }
-      catch (err) { toast(err.message, 'err'); }
+      catch (err) { if (err.message !== 'Upload cancelled.') toast(err.message, 'err'); }
     } else if (t.dataset.act === 'add-files') {
       await addFiles(Array.prototype.slice.call(t.files));
     } else if (t.dataset.act === 'replace' && w && t.files[0]) {
       try {
-        w.images[+t.dataset.i].src = await readImage(t.files[0], 'photo');
+        w.images[+t.dataset.i].src = await readImage(t.files[0], photoSpec(w));
         setDirty(true); renderList(); renderEditor(); toast('Photo replaced. It goes online when you publish.');
-      } catch (err) { toast(err.message, 'err'); }
+      } catch (err) { if (err.message !== 'Upload cancelled.') toast(err.message, 'err'); }
     } else if (t.dataset.act === 'replace-page' && t.files[0]) {
       try {
         S.site[t.dataset.key].src = await readImage(t.files[0], t.dataset.key === 'heroImage' ? 'hero' : 'studio');
         setDirty(true); renderList(); renderEditor(); toast('Photo replaced. It goes online when you publish.');
-      } catch (err) { toast(err.message, 'err'); }
+      } catch (err) { if (err.message !== 'Upload cancelled.') toast(err.message, 'err'); }
     }
   });
 
