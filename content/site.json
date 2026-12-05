@@ -519,7 +519,7 @@
       "internship": "hidden",
       "internDuration": "",
       "message": "",
-      "hiringOn": true,
+      "hiringOn": false,
       "hiringRoles": "Interior Designer "
     }
   },
