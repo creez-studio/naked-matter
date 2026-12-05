@@ -12,16 +12,23 @@
   if (SEEN) root.classList.add('skipped'); // the intro stays in the page (hidden) so Replay intro can play it
   else if (PAGE === 'home') { try { sessionStorage.setItem('nm_intro', '1'); } catch (e) {} }
 
-  // loading mark: hide once the page has loaded (kept on screen briefly so it never flickers)
+  // loading mark: never on normal page changes. It shows on a refresh, or if a page
+  // is still loading after 0.9 s, over the dimmed page, and leaves as soon as it is ready.
   (function () {
     var ld = document.querySelector('.loader'); if (!ld) return;
-    var t0 = Date.now(), gone = false;
+    if (PAGE === 'home' && !SEEN) { ld.parentNode.removeChild(ld); return; } // the intro plays instead
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    var shownAt = 0, done = false, wait = null;
+    function show() { if (done || shownAt) return; shownAt = Date.now(); ld.classList.add('on'); }
     function hide() {
-      if (gone) return; gone = true;
-      setTimeout(function () { ld.classList.add('done'); setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 700); }, Math.max(0, 650 - (Date.now() - t0)));
+      if (done) return; done = true; clearTimeout(wait);
+      var left = shownAt ? Math.max(0, 500 - (Date.now() - shownAt)) : 0;
+      setTimeout(function () { ld.classList.remove('on'); setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 500); }, left);
     }
-    if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
-    setTimeout(hide, 4000); // never hold a slow page
+    if (document.readyState === 'complete') { if (nav.type === 'reload') { show(); hide(); } else hide(); return; }
+    if (nav.type === 'reload') show(); else wait = setTimeout(show, 900);
+    window.addEventListener('load', hide);
+    setTimeout(hide, 8000);
   })();
   // contact details and careers switches come from content/site.json → settings
   // (set in the editor). The last copy is kept in localStorage so pages draw right away.
@@ -82,6 +89,7 @@
     mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
     play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
     pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
+    home: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/></svg>',
     close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
 
@@ -147,6 +155,14 @@
       (SET.igUrl ? '<a href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener">Instagram @' + esc(SET.ig) + '</a>' : '') + '</div></div>';
   }
 
+  // the page after this one, in menu order (project pages go to the next project once loaded)
+  function nextPage() {
+    var order = [['index.html', 'home', 'About Us'], ['about.html', 'about', 'Team'], ['team.html', 'team', 'Projects'], ['projects.html', 'projects', 'Project Enquiry'],
+      ['project.html', 'project', 'All projects'], ['enquiry.html', 'enquiry', SET.jobs ? 'Job Enquiry' : 'Home'], ['careers.html', 'careers', 'Home']];
+    var go = { 'About Us': 'about.html', 'Team': 'team.html', 'Projects': 'projects.html', 'Project Enquiry': 'enquiry.html', 'All projects': 'projects.html', 'Job Enquiry': 'careers.html', 'Home': 'index.html' };
+    for (var i = 0; i < order.length; i++) if (order[i][1] === PAGE) return { name: order[i][2], href: go[order[i][2]] };
+    return { name: 'Home', href: 'index.html' };
+  }
   function endHTML() {
     var replay = PAGE === 'home'
       ? '<button class="end-btn replay" type="button" data-replay><span class="dot">' + I.replay + '</span>Replay intro</button>'
@@ -154,6 +170,9 @@
     return '<section class="endband" aria-label="End of page"><div class="wrap">' +
       '<div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow">End of page</p><p class="h2">naked matter<span class="em">.</span> — art | architecture</p></div>' +
       '<div class="end-btns"><button class="end-btn top" type="button" data-top><span class="dot">' + I.up + '</span>Back to top</button>' + replay + '</div>' +
+      '<nav class="end-nav" aria-label="Keep browsing">' +
+      (PAGE !== 'home' ? '<a class="end-ic" href="index.html" aria-label="Home">' + I.home + '<span>Home</span></a>' : '') +
+      '<a class="end-ic next" href="' + nextPage().href + '" data-next-page aria-label="Next: ' + nextPage().name + '"><span>' + nextPage().name + '</span>' + I.arrow + '</a></nav>' +
       '</div></section>';
   }
 
@@ -626,6 +645,8 @@
       (imgs.length > COLL ? '<div class="coll-more" hidden><button class="btn btn-line" type="button" data-more aria-expanded="true" aria-controls="coll">Show fewer photos</button></div>' : '') +
       '<div style="margin-top:56px">' + pn + '</div></div></section>';
 
+    var np = $('[data-next-page]');
+    if (np && works.length > 1) { np.href = 'project.html?id=' + encodeURIComponent(next.id); np.setAttribute('aria-label', 'Next project: ' + next.title); np.querySelector('span').textContent = 'Next project'; }
     var vbox = $('.viewer', box);
     var s = Slider(vbox, {
       every: 3200,

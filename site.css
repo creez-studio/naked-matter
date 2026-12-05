@@ -578,3 +578,37 @@ body[data-page=home] .loader{display:none}           /* the intro is Home's load
 .person-img img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1);transition:filter .5s}
 .person:hover .person-img img{filter:none}
 #founders-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+
+/* ---------- loader v2: hidden unless needed; dims the page, white logo, orbiting dot ---------- */
+.loader{background:rgba(21,18,15,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;animation:none;transition:opacity .35s ease,visibility .35s}
+.loader.on{opacity:1;visibility:visible}
+.nm-seen body[data-page=home] .loader{display:flex}
+.ld img{width:64px;filter:drop-shadow(0 2px 12px rgba(0,0,0,.35))}
+.ld{width:116px;height:116px}
+.ld::before{background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 200deg,rgba(255,255,255,.7) 360deg)}
+.ld-dot::after{background:#fff;box-shadow:0 0 12px 3px rgba(255,255,255,.55)}
+
+/* ---------- end of page: standard-size buttons; Home / Next on phones ---------- */
+.end-btn{min-height:46px;padding:0 20px 0 6px;gap:10px;font-size:var(--t-sm)}
+.end-btn .dot{width:34px;height:34px}
+.end-btn .dot svg{width:15px;height:15px}
+.endband .h2{font-size:var(--t-lg)}
+.end-nav{display:none}
+@media (max-width:760px){
+  .end-btn{flex:1 1 0;justify-content:flex-start;min-width:0;white-space:nowrap}
+  .end-nav{display:flex;width:100%;justify-content:space-between;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+  .end-ic{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase}
+  .end-ic svg{width:14px;height:14px}
+  .end-ic.next{margin-left:auto;background:var(--ink);color:#fff;border-color:var(--ink)}
+  .end-ic:active{transform:scale(.96)}
+}
+
+/* ---------- marquee ribbon: quieter, thinner, solid and outlined words ---------- */
+.mq-band{background:var(--cream);padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mq-band .mq{border:0}
+.mq-band .mq-track{font-size:clamp(20px,2.2vw,28px);line-height:1.2;animation-duration:60s;color:var(--ink)}
+.mq-band .mq:hover .mq-track{animation-play-state:paused}
+.mq-band .mq-track span{display:inline-flex;align-items:center;padding-right:0}
+.mq-band em{font-style:italic;padding:0 22px}
+.mq-band em.o{color:transparent;-webkit-text-stroke:1px var(--ink);font-style:normal}
+.mq-band i{width:7px;height:7px;border-radius:50%;background:var(--clay);flex:none}
