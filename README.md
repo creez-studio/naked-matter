@@ -40,3 +40,5 @@ Sign-in uses a GitHub fine-grained token that you create:
 - `settings.careers` — `showTab` (Job Enquiry tab), `portalOpen` (application form), `internship`
   (`accepting` | `closed` | `full` | `hidden`), `internDuration`, `message`.
 - `fields` — the three fields of work on the Home page.
+
+- `team.html` — founders & philosophy and the crew grid (placeholder names and photos for now; edit in team.html).

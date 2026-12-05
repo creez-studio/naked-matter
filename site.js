@@ -7,6 +7,22 @@
 
   var PAGE = document.body.getAttribute('data-page') || '';
   var root = document.querySelector('.nm');
+  // Home intro plays once per visit; later visits (and Replay intro) are handled below
+  var SEEN = PAGE === 'home' && document.documentElement.classList.contains('nm-seen');
+  if (SEEN) root.classList.add('skipped'); // the intro stays in the page (hidden) so Replay intro can play it
+  else if (PAGE === 'home') { try { sessionStorage.setItem('nm_intro', '1'); } catch (e) {} }
+
+  // loading mark: hide once the page has loaded (kept on screen briefly so it never flickers)
+  (function () {
+    var ld = document.querySelector('.loader'); if (!ld) return;
+    var t0 = Date.now(), gone = false;
+    function hide() {
+      if (gone) return; gone = true;
+      setTimeout(function () { ld.classList.add('done'); setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 700); }, Math.max(0, 650 - (Date.now() - t0)));
+    }
+    if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
+    setTimeout(hide, 4000); // never hold a slow page
+  })();
   // contact details and careers switches come from content/site.json → settings
   // (set in the editor). The last copy is kept in localStorage so pages draw right away.
   var DEF = {
@@ -72,7 +88,7 @@
     // which nav item is the current page
     if (href === 'projects.html') return PAGE === 'projects' && !params.get('cat') || PAGE === 'project';
     if (href.indexOf('projects.html?cat=') === 0) return PAGE === 'projects' && href.split('=')[1] === params.get('cat');
-    return { 'index.html': 'home', 'about.html': 'about', 'enquiry.html': 'enquiry', 'careers.html': 'careers' }[href] === PAGE;
+    return { 'index.html': 'home', 'about.html': 'about', 'team.html': 'team', 'enquiry.html': 'enquiry', 'careers.html': 'careers' }[href] === PAGE;
   }
   function ac(href) { return cur(href) ? ' aria-current="page"' : ''; }
 
@@ -102,6 +118,7 @@
       '<nav class="nav" aria-label="Main">' +
       '<a href="index.html"' + ac('index.html') + '>Home</a>' +
       '<a href="about.html"' + ac('about.html') + '>About Us</a>' +
+      '<a href="team.html"' + ac('team.html') + '>Team</a>' +
       '<div class="dd"><a href="projects.html"' + (PAGE === 'projects' || PAGE === 'project' ? ' aria-current="page"' : '') + '>Projects</a>' +
       '<button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd-projects" aria-label="Show project categories">' + I.down + '</button>' +
       '<div class="dd-menu" id="dd-projects">' + cats + '<hr><a href="projects.html"' + ac('projects.html') + '>All projects <small data-count="all"></small></a></div></div>' +
@@ -121,6 +138,7 @@
       '<ul class="mnav-list">' +
       '<li><a href="index.html"' + ac('index.html') + '>Home</a></li>' +
       '<li><a href="about.html"' + ac('about.html') + '>About Us</a></li>' +
+      '<li><a href="team.html"' + ac('team.html') + '>Team</a></li>' +
       '<li><a href="projects.html"' + ac('projects.html') + '>Projects</a><ul class="mnav-sub">' + cats + '</ul></li>' +
       '<li><a href="enquiry.html"' + ac('enquiry.html') + '>Project Enquiry</a></li>' + jobsLink('li') +
       '</ul>' +
@@ -144,7 +162,7 @@
     return '<footer class="foot dark" id="foot"><div class="wrap">' +
       '<p class="foot-wm" aria-hidden="true">naked matter<i>.</i></p>' +
       '<div class="foot-grid">' +
-      '<div><h4>Explore</h4><a href="index.html">Home</a><a href="about.html">About Us</a><a href="projects.html">Projects</a><a href="enquiry.html">Project Enquiry</a>' + jobsLink() + '</div>' +
+      '<div><h4>Explore</h4><a href="index.html">Home</a><a href="about.html">About Us</a><a href="team.html">Team</a><a href="projects.html">Projects</a><a href="enquiry.html">Project Enquiry</a>' + jobsLink() + '</div>' +
       '<div><h4>Projects</h4>' + CATS.map(function (c) { return '<a href="projects.html?cat=' + c.id + '">' + c.name + '</a>'; }).join('') + '</div>' +
       '<div><h4>Contact</h4><a href="mailto:' + esc(EMAILx()) + '">' + esc(EMAILx()) + '</a>' + phoneLinks() + '</div>' +
       '<div><h4>Follow</h4>' + (SET.igUrl ? '<a href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener">Instagram</a>' : '') +
@@ -564,16 +582,17 @@
       }).join('') + '</div></div></section>' : '';
     var COLL = 8;
     var coll = imgs.map(function (im, i) {
-      return '<figure style="margin:0"' + (i >= COLL ? ' class="more"' : '') + '><button type="button" data-lb="' + i + '" aria-label="Open photo ' + (i + 1) + ' larger"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '" loading="lazy"></button>' +
+      var peek = i === COLL - 1 && imgs.length > COLL;
+      return '<figure style="margin:0"' + (i >= COLL ? ' class="more"' : peek ? ' class="peek"' : '') + '><button type="button" data-lb="' + i + '" aria-label="' + (peek ? 'Show all ' + imgs.length + ' photos' : 'Open photo ' + (i + 1) + ' larger') + '"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '" loading="lazy">' + (peek ? '<span class="peek-n"><b>+' + (imgs.length - COLL + 1) + '</b>photos left</span>' : '') + '</button>' +
         (im.caption ? '<figcaption class="cap">' + esc(im.caption) + '</figcaption>' : '') + '</figure>';
     }).join('');
     var prev = works[(k - 1 + works.length) % works.length], next = works[(k + 1) % works.length];
-    var pn = works.length > 1 ? '<nav class="pn" aria-label="More projects">' +
-      '<a href="project.html?id=' + encodeURIComponent(prev.id) + '"><span class="pn-img"><img src="' + esc((ordered(prev)[0] || {}).src || '') + '" alt="" loading="lazy"></span><span class="eyebrow">← Previous</span><span class="h3">' + esc(prev.title) + '</span></a>' +
-      '<a href="project.html?id=' + encodeURIComponent(next.id) + '"><span class="pn-img"><img src="' + esc((ordered(next)[0] || {}).src || '') + '" alt="" loading="lazy"></span><span class="eyebrow">Next →</span><span class="h3">' + esc(next.title) + '</span></a></nav>' : '';
+    var pn = works.length > 1 ? '<nav class="pn-top" aria-label="Other projects">' +
+      '<a href="project.html?id=' + encodeURIComponent(prev.id) + '"><span class="eyebrow">← Previous project</span><span class="pn-t">' + esc(prev.title) + '</span></a>' +
+      '<a href="project.html?id=' + encodeURIComponent(next.id) + '"><span class="eyebrow">Next project →</span><span class="pn-t">' + esc(next.title) + '</span></a></nav>' : '';
 
     box.innerHTML =
-      '<section class="phead"><div class="wrap"><div class="phead-text">' +
+      '<section class="phead"><div class="wrap">' + pn + '<div class="phead-text">' +
       '<p class="crumb"><a href="projects.html">Projects</a><span>/</span><a href="projects.html?cat=' + cat + '">' + esc(catName(cat)) + '</a></p>' +
       '<h1 class="h1">' + esc(w.title) + '<span class="em">.</span></h1>' +
       (w.summary ? '<p class="lead">' + esc(w.summary) + (w.place ? ' — ' + esc(w.place) : '') + '</p>' : '') +
@@ -597,8 +616,8 @@
       '<section class="sec tight" style="padding-top:0"><div class="wrap">' +
       '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px"><p class="h2">Collection</p><p class="small">' + imgs.length + ' photos · tap to enlarge</p></div>' +
       '<div class="coll" id="coll">' + coll + '</div>' +
-      (imgs.length > COLL ? '<div class="coll-more"><button class="btn btn-line" type="button" data-more aria-expanded="false" aria-controls="coll">View all ' + imgs.length + ' photos <small>+' + (imgs.length - COLL) + '</small></button></div>' : '') +
-      '<div style="margin-top:56px">' + pn + '</div></div></section>';
+      (imgs.length > COLL ? '<div class="coll-more" hidden><button class="btn btn-line" type="button" data-more aria-expanded="true" aria-controls="coll">Show fewer photos</button></div>' : '') +
+      '</div></section>';
 
     var vbox = $('.viewer', box);
     var s = Slider(vbox, {
@@ -616,18 +635,21 @@
       if (t.hasAttribute('data-go')) s.go(+t.getAttribute('data-go'), true);
       if (t.hasAttribute('data-prev')) s.go(s.i - 1, true);
       if (t.hasAttribute('data-next')) s.go(s.i + 1, true);
-      if (t.hasAttribute('data-lb')) lightbox(imgs, +t.getAttribute('data-lb'));
+      if (t.hasAttribute('data-lb')) {
+        if (t.closest('.peek') && !$('#coll').classList.contains('open')) collOpen(true);
+        else lightbox(imgs, +t.getAttribute('data-lb'));
+      }
     });
+    function collOpen(open) {
+      var c = $('#coll'); c.classList.toggle('open', open);
+      var pk = $('.peek button', c); if (pk) pk.setAttribute('aria-label', open ? 'Open photo ' + COLL + ' larger' : 'Show all ' + imgs.length + ' photos');
+      $('.coll-more', box).hidden = !open;
+      if (!open) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     box.addEventListener('click', function (e) {
       var t = e.target.closest('[data-dwg]');
       if (t) lightbox(drawings, +t.getAttribute('data-dwg'));
-      var m = e.target.closest('[data-more]');
-      if (m) {
-        var c = $('#coll'), open = !c.classList.contains('open');
-        c.classList.toggle('open', open); m.setAttribute('aria-expanded', open);
-        m.innerHTML = open ? 'Show fewer photos' : 'View all ' + imgs.length + ' photos <small>+' + (imgs.length - COLL) + '</small>';
-        if (!open) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (e.target.closest('[data-more]')) collOpen(false);
     });
     $$('[data-stage]', box).forEach(function (el) { Stages(el, frames); });
     vbox.addEventListener('keydown', function (e) {
@@ -749,6 +771,7 @@
       if (!e.target.closest('[data-replay]')) return;
       window.scrollTo(0, 0);
       root.classList.remove('skipped');
+      document.documentElement.classList.remove('nm-seen');
       [$('#hdr'), $('.mbar')].forEach(function (el) { if (el) el.style.animationDelay = ''; });
       var t = document.createElement('div'); t.innerHTML = heroTpl;
       $('.hero').replaceWith(t.firstElementChild);
@@ -758,6 +781,19 @@
   }
 
   forms();
+
+  /* ---------- team: filter chips ---------- */
+  if (PAGE === 'team') {
+    var people = $('#people');
+    $$('[data-filter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-filter');
+        $$('[data-filter]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        people.classList.toggle('filtered', f !== 'all');
+        $$('.person', people).forEach(function (p) { p.hidden = f !== 'all' && p.getAttribute('data-group') !== f; });
+      });
+    });
+  }
 
   /* ---------- snappy navigation: fetch a page as soon as someone shows intent ---------- */
   var pre = {};
