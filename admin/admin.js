@@ -113,8 +113,10 @@
       if (!w.categories.length) w.categories = ['architecture'];
       w.hidden = !!w.hidden;
       w.featured = !!w.featured;
+      if (!RATIOS[w.ratio]) w.ratio = 'landscape';
+      w.fit = w.fit === 'whole' ? 'whole' : 'fill';
       w.images = (w.images || []).map(function (im) {
-        return { src: im.src || '', caption: im.caption || '', alt: im.alt || '', cover: !!im.cover };
+        return { src: im.src || '', caption: im.caption || '', alt: im.alt || '', cover: !!im.cover, focus: FOCUS[im.focus] ? im.focus : 'center' };
       });
       w.facts = (Array.isArray(w.facts) ? w.facts : []).map(function (f) { return { label: f.label || '', value: f.value || '' }; });
       w.drawings = (Array.isArray(w.drawings) ? w.drawings : []).filter(function (d) { return d && d.src; }).map(function (d) { return { src: d.src, caption: d.caption || '', alt: d.alt || '' }; });
@@ -146,6 +148,15 @@
     });
     return site;
   }
+  // one image format per project: every photo of it is shown in this frame on the site
+  var RATIOS = {
+    landscape: { r: '3/2', name: 'Landscape 3 : 2', note: 'Camera photos, renders' },
+    wide: { r: '16/9', name: 'Wide 16 : 9', note: 'Panoramas, cinematic renders' },
+    classic: { r: '4/3', name: 'Classic 4 : 3', note: 'Phone photos' },
+    portrait: { r: '4/5', name: 'Portrait 4 : 5', note: 'Tall spaces, details' },
+    square: { r: '1/1', name: 'Square 1 : 1', note: 'Instagram-style' }
+  };
+  var FOCUS = { center: 'center', top: 'center top', bottom: 'center bottom', left: 'left center', right: 'right center' };
   var GROUPS = [['lead', 'Founders'], ['arch', 'Architects'], ['interior', 'Interiors'], ['landscape', 'Landscape'], ['site', 'Site & build'], ['studio', 'Studio']];
   var DEF_FIELDS = [
     { id: 'architecture', title: 'Architecture', text: 'Homes and places shaped from the site — its sun, wind and matter — and built with laterite, stone, timber and light.', image: { src: 'images/ram-aerial.jpg' } },
@@ -169,6 +180,7 @@
     return JSON.parse(JSON.stringify(site, function (k, v) {
       if (k.charAt(0) === '_') return undefined;
       if ((k === 'cover' || k === 'featured') && v === false) return undefined;
+      if (k === 'focus' && v === 'center') return undefined;
       if ((k === 'facts' || k === 'drawings' || k === 'sequences') && Array.isArray(v) && !v.length) return undefined;
       return v;
     }));
@@ -350,11 +362,13 @@
   function imageCard(im, j, w) {
     var isCover = coverOf(w) === im, isNew = im.src.indexOf('pending:') === 0, t = thumb(im.src);
     return '<figure class="im" data-i="' + j + '">' +
-      '<div class="im-ph">' + (t ? '<img src="' + esc(t) + '" alt="' + esc(im.alt) + '" loading="lazy">' : '') +
+      '<div class="im-ph" style="aspect-ratio:' + RATIOS[w.ratio].r + '">' + (t ? '<img src="' + esc(t) + '" alt="' + esc(im.alt) + '" loading="lazy" style="object-fit:' + (w.fit === 'whole' ? 'contain' : 'cover') + ';object-position:' + FOCUS[im.focus] + '">' : '') +
       (isCover ? '<span class="badge">Cover</span>' : '') + (isNew ? '<span class="badge new">New</span>' : '') + '</div>' +
       '<div class="im-body">' +
       '<label class="f"><span>Caption (shown on the site)</span><input type="text" data-img="caption" data-i="' + j + '" value="' + esc(im.caption) + '"></label>' +
       '<label class="f"><span>Describe the photo (for screen readers)</span><input type="text" data-img="alt" data-i="' + j + '" value="' + esc(im.alt) + '"></label>' +
+      (w.fit === 'whole' ? '' : '<label class="f"><span>Crop focus (what must stay in the frame)</span><select data-img="focus" data-i="' + j + '">' +
+        [['center', 'Centre'], ['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']].map(function (o) { return '<option value="' + o[0] + '"' + (im.focus === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>') +
       '<div class="im-actions">' +
       '<button type="button" class="btn sm ghost" data-act="cover" data-i="' + j + '" aria-pressed="' + isCover + '"' + (isCover ? ' disabled' : '') + '>Make cover</button>' +
       '<label class="btn sm ghost">Replace<input type="file" accept="image/*" data-act="replace" data-i="' + j + '" hidden></label>' +
@@ -416,6 +430,14 @@
 
       '<section class="card"><h2 class="serif">Drawings</h2><p class="hint">Plans, sections, sketches. Shown on white in their own grid, and open large when clicked.</p>' + specHint('drawing') +
       listHTML(w, 'drawings', [['caption', 'Caption (e.g. Ground floor plan)']], 'drawing') + '</section>' +
+
+      '<section class="card"><h2 class="serif">Image format</h2><p class="hint">All photos of this project are shown in one frame shape on the website, on phones too, so nothing jumps or overlaps. The previews below show exactly how each photo will sit.</p>' +
+      '<div class="ratios" role="radiogroup" aria-label="Image format">' + Object.keys(RATIOS).map(function (k) {
+        var R = RATIOS[k];
+        return '<label class="ratio' + (w.ratio === k ? ' on' : '') + '"><input type="radio" name="ratio" data-field="ratio" value="' + k + '"' + (w.ratio === k ? ' checked' : '') + '>' +
+          '<span class="ratio-box" style="aspect-ratio:' + R.r + '"></span><b>' + R.name + '</b><small>' + R.note + '</small></label>';
+      }).join('') + '</div>' +
+      '<label class="check"><input type="checkbox" data-field="fit"' + (w.fit === 'whole' ? ' checked' : '') + '> <span><b>Show each whole photo</b> — no cropping; photos of another shape get plain margins</span></label></section>' +
 
       '<section class="card"><h2 class="serif">Photos</h2>' +
       '<p class="hint">Drag photos in, or use Add photos. The cover photo shows first on the project card and page; this order is the slideshow order.</p>' + specHint('photo') +
@@ -734,6 +756,12 @@
       w.categories = on; setDirty(true); renderList();
     } else if (t.dataset.field === 'hidden' && w) {
       w.hidden = t.checked; setDirty(true); renderList(); renderEditor();
+    } else if (t.dataset.field === 'ratio' && w) {
+      w.ratio = t.value; setDirty(true); renderEditor();
+    } else if (t.dataset.field === 'fit' && w) {
+      w.fit = t.checked ? 'whole' : 'fill'; setDirty(true); renderEditor();
+    } else if (t.dataset.img === 'focus' && w) {
+      w.images[+t.dataset.i].focus = t.value; setDirty(true); renderEditor();
     } else if (t.dataset.field === 'featured' && w) {
       w.featured = t.checked; setDirty(true); renderList();
     } else if (t.dataset.fld === 'hidden') {

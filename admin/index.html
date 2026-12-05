@@ -158,6 +158,15 @@ main#editor{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:
 .crop-zoom{display:flex;align-items:center;gap:12px;font-size:14px}
 .crop-zoom input{flex:1}
 .crop-act{display:flex;justify-content:flex-end;gap:8px}
+.ratios{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ratio{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.ratio input{position:absolute;opacity:0;pointer-events:none}
+.ratio-box{display:block;height:52px;max-width:100%;background:#d9d1c5;border-radius:4px;align-self:flex-start}
+.ratio b{font-size:13px;font-weight:600}
+.ratio small{font-size:11px;color:var(--muted)}
+.ratio.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ratio.on .ratio-box{background:var(--clay,#9C4322)}
+.ratio:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>

@@ -168,7 +168,9 @@
       ? '<button class="end-btn replay" type="button" data-replay><span class="dot">' + I.replay + '</span>Replay intro</button>'
       : '<a class="end-btn replay" href="index.html"><span class="dot">' + I.replay + '</span>Replay intro</a>';
     return '<section class="endband" aria-label="End of page"><div class="wrap">' +
-      '<div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow">End of page</p><p class="h2">naked matter<span class="em">.</span> — art | architecture</p></div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow">naked matter<span class="em">.</span> — art | architecture</p>' +
+      '<p class="h2 roll">It’s all about <span class="roll-w" aria-hidden="true"><span>your experience.</span><span>your space.</span><span>your life.</span><span>your experience.</span></span>' +
+      '<span class="sr">your experience, your space, your life.</span></p></div>' +
       '<div class="end-btns"><button class="end-btn top" type="button" data-top><span class="dot">' + I.up + '</span>Back to top</button>' + replay + '</div>' +
       '<nav class="end-nav" aria-label="Keep browsing">' +
       (PAGE !== 'home' ? '<a class="end-ic" href="index.html" aria-label="Home">' + I.home + '<span>Home</span></a>' : '') +
@@ -354,7 +356,7 @@
       var n = slides.length; if (!n) return;
       i = (i + n) % n;
       var im = slides[i], my = ++token;
-      load(im); load(slides[(i + 1) % n]);
+      load(im); load(slides[(i + 1) % n]); load(slides[(i - 1 + n) % n]);
       function show() {
         if (my !== token) return;
         slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
@@ -379,7 +381,7 @@
       if (reset && idx !== 0) go(0); else paintBars();
     }
     box.style.setProperty('--dur', o.every + 'ms');
-    return { go: go, play: play, stop: stop, get i() { return idx; }, get n() { return slides.length; } };
+    return { go: go, play: play, stop: stop, slides: slides, load: load, get i() { return idx; }, get n() { return slides.length; } };
   }
 
   function autoplay(box, s, o) {
@@ -396,6 +398,8 @@
   }
 
   /* ---------- project cards ---------- */
+  var RATIOS = { landscape: '3/2', wide: '16/9', classic: '4/3', portrait: '4/5', square: '1/1' };
+  var FOCUS = { center: 'center', top: 'center top', bottom: 'center bottom', left: 'left center', right: 'right center' };
   function ordered(w) {
     // cover photo first, then the rest in the order set in the editor
     var imgs = (w.images || []).slice(), c = -1;
@@ -411,8 +415,8 @@
     var imgs = ordered(w), max = Math.min(imgs.length, 8);
     var slides = imgs.slice(0, max).map(function (im, i) {
       return i === 0
-        ? '<img class="slide on" src="' + esc(im.src) + '" alt="' + esc(im.alt || w.title) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async">'
-        : '<img class="slide" data-src="' + esc(im.src) + '" alt="" decoding="async">';
+        ? '<img class="slide on" style="object-position:' + (FOCUS[im.focus] || 'center') + '" src="' + esc(im.src) + '" alt="' + esc(im.alt || w.title) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async">'
+        : '<img class="slide" style="object-position:' + (FOCUS[im.focus] || 'center') + '" data-src="' + esc(im.src) + '" alt="" decoding="async">';
     }).join('');
     var bars = max > 1 ? '<div class="card-bars" aria-hidden="true">' + new Array(max + 1).join('<i></i>') + '</div>' : '';
     return '<a class="card" href="project.html?id=' + encodeURIComponent(w.id) + '">' +
@@ -555,10 +559,13 @@
       return;
     }
     var w = works[k], imgs = ordered(w), cat = w.categories[0];
+    var ratio = RATIOS[w.ratio] || RATIOS.landscape, whole = w.fit === 'whole';
+    function pos(im) { return FOCUS[im.focus] || 'center'; }
     document.title = w.title + ' — naked matter';
     var slides = imgs.map(function (im, i) {
-      return i === 0 ? '<img class="slide on" src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || w.title) + '" fetchpriority="high">'
-        : '<img class="slide" data-src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '">';
+      var st = ' style="object-position:' + pos(im) + '"';
+      return i === 0 ? '<img class="slide on"' + st + ' src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || w.title) + '" fetchpriority="high">'
+        : '<img class="slide"' + st + ' data-src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '">';
     }).join('');
     var thumbs = imgs.length > 1 ? '<div class="thumbs" role="group" aria-label="Choose a photo">' + imgs.map(function (im, i) {
       return '<button type="button" data-go="' + i + '" aria-label="Photo ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '><img src="' + esc(im.src) + '" alt="" loading="lazy"></button>';
@@ -609,7 +616,7 @@
     var COLL = 8;
     var coll = imgs.map(function (im, i) {
       var peek = i === COLL - 1 && imgs.length > COLL;
-      return '<figure style="margin:0"' + (i >= COLL ? ' class="more"' : peek ? ' class="peek"' : '') + '><button type="button" data-lb="' + i + '" aria-label="' + (peek ? 'Show all ' + imgs.length + ' photos' : 'Open photo ' + (i + 1) + ' larger') + '"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '" loading="lazy">' + (peek ? '<span class="peek-n"><b>+' + (imgs.length - COLL + 1) + '</b>photos left</span>' : '') + '</button>' +
+      return '<figure style="margin:0"' + (i >= COLL ? ' class="more"' : peek ? ' class="peek"' : '') + '><button type="button" data-lb="' + i + '" aria-label="' + (peek ? 'Show all ' + imgs.length + ' photos' : 'Open photo ' + (i + 1) + ' larger') + '"><img style="object-position:' + pos(im) + '" src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '" loading="lazy">' + (peek ? '<span class="peek-n"><b>+' + (imgs.length - COLL + 1) + '</b>photos left</span>' : '') + '</button>' +
         (im.caption ? '<figcaption class="cap">' + esc(im.caption) + '</figcaption>' : '') + '</figure>';
     }).join('');
     var prev = works[(k - 1 + works.length) % works.length], next = works[(k + 1) % works.length];
@@ -625,7 +632,7 @@
       '</div><a class="link hide-m" href="projects.html?cat=' + cat + '">All ' + esc(catName(cat).toLowerCase()) + ' ' + I.arrow + '</a></div></section>' +
 
       '<section style="padding:0 var(--pad)"><div class="wrap">' +
-      '<div class="viewer" tabindex="0" aria-roledescription="carousel" aria-label="' + esc(w.title) + ' photos">' + slides +
+      '<div class="viewer' + (whole ? ' whole' : '') + '" style="--r:' + ratio + '" tabindex="0" aria-roledescription="carousel" aria-label="' + esc(w.title) + ' photos">' + slides +
       (imgs.length > 1 ? (HOVER ? '<span class="v-hint">Hover to play · ' + imgs.length + ' photos</span>' : '') +
         '<div class="v-ui"><span class="v-count" data-count-v>1 / ' + imgs.length + '</span><span class="v-cap" data-cap-v></span>' +
         '<span class="v-btns"><button class="v-btn" type="button" data-prev aria-label="Previous photo">' + I.left + '</button>' +
@@ -641,7 +648,7 @@
 
       '<section class="sec tight" style="padding-top:0"><div class="wrap">' +
       '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px"><p class="h2">Collection</p><p class="small">' + imgs.length + ' photos · tap to enlarge</p></div>' +
-      '<div class="coll" id="coll">' + coll + '</div>' +
+      '<div class="coll" id="coll" style="--r:' + ratio + '">' + coll + '</div>' +
       (imgs.length > COLL ? '<div class="coll-more" hidden><button class="btn btn-line" type="button" data-more aria-expanded="true" aria-controls="coll">Show fewer photos</button></div>' : '') +
       '<div style="margin-top:56px">' + pn + '</div></div></section>';
 
@@ -684,11 +691,50 @@
       if (e.key === 'ArrowLeft') s.go(s.i - 1, true);
       if (e.key === 'ArrowRight') s.go(s.i + 1, true);
     });
-    var x0 = null;
-    vbox.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    vbox.addEventListener('touchend', function (e) {
-      if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 40) s.go(s.i + (dx < 0 ? 1 : -1), true);
+    // tap / click the photo: next one, straight away
+    vbox.addEventListener('click', function (e) {
+      if (e.target.closest('button') || dragged) return;
+      s.go(s.i + 1, true);
+    });
+    // swipe: the photo follows the finger and the next one slides in beside it
+    var d = null, dragged = false;
+    function nb(dir) { var n = s.n; return s.slides[(s.i + dir + n) % n]; }
+    vbox.addEventListener('touchstart', function (e) {
+      if (e.touches.length > 1 || s.n < 2) return;
+      d = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, lock: null, t: Date.now(), w: vbox.clientWidth };
+      dragged = false;
+    }, { passive: true });
+    vbox.addEventListener('touchmove', function (e) {
+      if (!d) return;
+      var dx = e.touches[0].clientX - d.x, dy = e.touches[0].clientY - d.y;
+      if (!d.lock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) d.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (d.lock !== 'x') return;
+      e.preventDefault(); dragged = true; s.stop(false);
+      vbox.classList.add('dragging');
+      var dir = dx < 0 ? 1 : -1, other = nb(dir), cur = s.slides[s.i];
+      if (d.other && d.other !== other) { d.other.style.cssText = d.other.dataset.st || ''; }
+      if (!other.dataset.st) other.dataset.st = other.style.cssText;
+      if (!cur.dataset.st) cur.dataset.st = cur.style.cssText;
+      s.load(other); d.other = other; d.dx = dx; d.dir = dir;
+      cur.style.transform = 'translateX(' + dx + 'px)';
+      other.style.opacity = 1; other.style.zIndex = 2;
+      other.style.transform = 'translateX(' + (dx + (dir === 1 ? d.w : -d.w)) + 'px)';
+    }, { passive: false });
+    vbox.addEventListener('touchend', function () {
+      if (!d) return;
+      var g = d; d = null;
+      if (g.lock !== 'x' || !g.other) { vbox.classList.remove('dragging'); return; }
+      var cur = s.slides[s.i], fast = Math.abs(g.dx) / (Date.now() - g.t) > 0.4, go = Math.abs(g.dx) > g.w * 0.18 || fast;
+      vbox.classList.remove('dragging'); vbox.classList.add('settle');
+      cur.style.transform = 'translateX(' + (go ? (g.dir === 1 ? -g.w : g.w) : 0) + 'px)';
+      g.other.style.transform = 'translateX(' + (go ? 0 : (g.dir === 1 ? g.w : -g.w)) + 'px)';
+      setTimeout(function () {
+        vbox.classList.remove('settle'); vbox.classList.add('dragging');
+        if (go) s.go(s.i + g.dir, true);
+        [cur, g.other].forEach(function (el) { el.style.cssText = el.dataset.st || ''; delete el.dataset.st; });
+        requestAnimationFrame(function () { vbox.classList.remove('dragging'); });
+        setTimeout(function () { dragged = false; }, 50);
+      }, 240);
     });
   }
 
