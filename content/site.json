@@ -513,7 +513,9 @@
       "portalOpen": true,
       "internship": "hidden",
       "internDuration": "",
-      "message": ""
+      "message": "",
+      "hiringOn": false,
+      "hiringRoles": ""
     }
   },
   "fields": [
@@ -544,5 +546,128 @@
         "alt": "Courtyard garden with a frangipani tree"
       }
     }
-  ]
+  ],
+  "team": {
+    "founders": {
+      "quote": "Build with what the land gives, and let the matter speak.",
+      "text": "We design homes and places that sit lightly on their site — read from its sun, wind and slope, and made from laterite, stone, timber and light. We stay on site with the people who build, because the craft of a wall matters as much as the drawing of it.",
+      "photo": {
+        "src": "",
+        "alt": "The founders of naked matter",
+        "caption": "The founders of naked matter · photo coming soon"
+      },
+      "people": [
+        {
+          "name": "Ar. Founder Name",
+          "bio": "Principal architect. A short note about their training, the work they lead and what they care about in a building."
+        },
+        {
+          "name": "Ar. Founder Name",
+          "bio": "Principal architect. A short note about their training, the work they lead and what they care about in a building."
+        }
+      ]
+    },
+    "crewTitle": "Architects, designers and makers who share one way of building — slowly, honestly, by hand.",
+    "people": [
+      {
+        "name": "Founder name",
+        "role": "Principal Architect",
+        "group": "lead",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Founder name",
+        "role": "Principal Architect",
+        "group": "lead",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Architect",
+        "group": "arch",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Interior Designer",
+        "group": "interior",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Architect",
+        "group": "arch",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Landscape Designer",
+        "group": "landscape",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Site Engineer",
+        "group": "site",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Architectural Visualiser",
+        "group": "arch",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Mason · Craftsperson",
+        "group": "site",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Intern",
+        "group": "studio",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "name": "Team member",
+        "role": "Studio Manager",
+        "group": "studio",
+        "photo": {
+          "src": "",
+          "alt": ""
+        }
+      }
+    ]
+  }
 }

@@ -51,7 +51,7 @@
     return w.images[0] || null;
   }
   function curWork() { return typeof S.sel === 'number' ? S.site.works[S.sel] : null; }
-  var SECTIONS = ['page', 'fields', 'contact', 'careers'];
+  var SECTIONS = ['page', 'fields', 'team', 'contact', 'careers'];
 
   /* ---------- feedback ---------- */
   function toast(msg, kind) {
@@ -128,6 +128,16 @@
     st.careers = Object.assign({ showTab: true, portalOpen: true, internship: 'hidden', internDuration: '', message: '' }, st.careers || {});
     st.careers.showTab = st.careers.showTab !== false; st.careers.portalOpen = st.careers.portalOpen !== false;
     if (['hidden', 'accepting', 'closed', 'full'].indexOf(st.careers.internship) < 0) st.careers.internship = 'hidden';
+    st.careers.hiringOn = !!st.careers.hiringOn; st.careers.hiringRoles = st.careers.hiringRoles || '';
+    var t = site.team = site.team || {};
+    var f = t.founders = t.founders || {};
+    f.quote = f.quote || ''; f.text = f.text || '';
+    f.photo = Object.assign({ src: '', alt: '', caption: '' }, f.photo || {});
+    f.people = (Array.isArray(f.people) ? f.people : []).map(function (x) { return { name: x.name || '', bio: x.bio || '' }; });
+    t.crewTitle = t.crewTitle || '';
+    t.people = (Array.isArray(t.people) ? t.people : []).map(function (x) {
+      return { name: x.name || '', role: x.role || '', group: GROUPS.some(function (g) { return g[0] === x.group; }) ? x.group : 'studio', photo: Object.assign({ src: '', alt: '' }, x.photo || {}) };
+    });
     var have = Array.isArray(site.fields) ? site.fields : [];
     site.fields = DEF_FIELDS.map(function (d) {
       var f = have.filter(function (x) { return x && x.id === d.id; })[0] || {};
@@ -136,6 +146,7 @@
     });
     return site;
   }
+  var GROUPS = [['lead', 'Founders'], ['arch', 'Architects'], ['interior', 'Interiors'], ['landscape', 'Landscape'], ['site', 'Site & build'], ['studio', 'Studio']];
   var DEF_FIELDS = [
     { id: 'architecture', title: 'Architecture', text: 'Homes and places shaped from the site — its sun, wind and matter — and built with laterite, stone, timber and light.', image: { src: 'images/ram-aerial.jpg' } },
     { id: 'interior', title: 'Interior', text: 'Rooms that carry the building inside: honest materials, made furniture, and daylight that moves through the day.', image: { src: 'images/works/venugopalan/r23.jpg' } },
@@ -190,7 +201,8 @@
   }
 
   /* ---------- photos ---------- */
-  async function readImage(file) {
+  async function readImage(file, spec) {
+    if (file.size > 25 * 1024 * 1024) throw new Error(file.name + ' is larger than 25 MB. Export a smaller copy and try again.');
     if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|avif|heic|heif)$/i.test(file.name)) {
       throw new Error(file.name + ' is not a photo.');
     }
@@ -206,16 +218,87 @@
       });
     }
     var w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
-    var k = Math.min(1, MAX_SIDE / Math.max(w, h));
-    var c = document.createElement('canvas');
-    c.width = Math.round(w * k); c.height = Math.round(h * k);
-    var ctx = c.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(src, 0, 0, c.width, c.height);
-    var dataUrl = c.toDataURL('image/jpeg', 0.85);
+    spec = SPECS[spec] || spec || SPECS.photo;
+    if (Math.max(w, h) < spec.min || (spec.minW && (w < spec.minW || h < spec.minH))) {
+      throw new Error(file.name + ' is too small (' + w + ' × ' + h + ' px). ' + spec.label + ' needs at least ' + (spec.minW ? spec.minW + ' × ' + spec.minH : spec.min + ' px on the long side') + '.');
+    }
+    var c = document.createElement('canvas'), ctx;
+    if (spec.ratio) {
+      var r = await cropDialog(src, spec);
+      if (!r) throw new Error('Upload cancelled.');
+      c.width = spec.outW; c.height = spec.outH; ctx = c.getContext('2d');
+      ctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    } else {
+      var k = Math.min(1, spec.max / Math.max(w, h));
+      c.width = Math.round(w * k); c.height = Math.round(h * k); ctx = c.getContext('2d');
+      if (spec.flat) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+    }
+    // WebP where the browser can make it (much smaller), JPEG otherwise
+    var dataUrl = c.toDataURL('image/webp', spec.q || 0.82), ext = 'webp';
+    if (dataUrl.indexOf('data:image/webp') !== 0) {
+      var j = document.createElement('canvas'); j.width = c.width; j.height = c.height;
+      var jc = j.getContext('2d'); jc.fillStyle = '#ffffff'; jc.fillRect(0, 0, j.width, j.height); jc.drawImage(c, 0, 0);
+      dataUrl = j.toDataURL('image/jpeg', 0.85); ext = 'jpg';
+    }
     var id = uid();
-    S.pending[id] = { dataUrl: dataUrl, base64: dataUrl.split(',')[1], name: file.name };
+    S.pending[id] = { dataUrl: dataUrl, base64: dataUrl.split(',')[1], name: file.name, ext: ext };
     return 'pending:' + id;
+  }
+
+  /* size rules for every upload slot: below "min" is refused, above "max" is scaled down,
+     slots with a ratio open the crop tool so the layout never gets a wrong shape */
+  var SPECS = {
+    photo: { label: 'A project photo', min: 1200, max: 2400, hint: 'Landscape or portrait · at least 1200 px on the long side (best 2400 px) · up to 25 MB · saved as WebP, max 2400 px.' },
+    drawing: { label: 'A drawing', min: 1200, max: 2400, q: 0.9, hint: 'PNG or JPG · at least 1200 px wide (best 2400 px) · white background · saved as WebP.' },
+    frame: { label: 'A concept frame', min: 1200, max: 1600, q: 0.9, hint: 'All frames of one sequence must be exported at the same size and framing (e.g. 1600 × 1000 px) · not cropped here, so layers stay aligned.' },
+    hero: { label: 'The hero photo', min: 1920, max: 2400, hint: 'Landscape · at least 1920 px wide (best 2400 × 1500 px) · the edges may be cut on phones, keep the subject central.' },
+    studio: { label: 'The studio photo', min: 1600, ratio: 2, outW: 2400, outH: 1200, minW: 1600, minH: 800, hint: 'Wide 2 : 1 · at least 1600 × 800 px · you crop it after choosing · saved 2400 × 1200 px WebP.' },
+    field: { label: 'A field photo', min: 1000, ratio: 0.8, outW: 1200, outH: 1500, minW: 800, minH: 1000, hint: 'Portrait 4 : 5 · at least 800 × 1000 px · you crop it after choosing · saved 1200 × 1500 px WebP.' },
+    founders: { label: 'The founders photo', min: 1100, ratio: 0.8, outW: 1200, outH: 1500, minW: 900, minH: 1125, hint: 'Portrait 4 : 5 · at least 900 × 1125 px · you crop it after choosing · saved 1200 × 1500 px WebP.' },
+    portrait: { label: 'A team portrait', min: 750, ratio: 0.8, outW: 900, outH: 1125, minW: 600, minH: 750, hint: 'Portrait 4 : 5, plain background, head and shoulders · at least 600 × 750 px · cropped here · shown in black and white.' }
+  };
+  function specHint(k) { return '<p class="spec">' + esc(SPECS[k].hint) + '</p>'; }
+
+  // crop tool: drag to move, slider or wheel to zoom; returns the source rectangle
+  function cropDialog(src, spec) {
+    return new Promise(function (resolve) {
+      var w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+      var box = document.createElement('div');
+      box.className = 'crop';
+      box.innerHTML = '<div class="crop-box" role="dialog" aria-modal="true" aria-label="Crop photo"><p class="kicker">Crop · ' + esc(spec.label) + '</p>' +
+        '<div class="crop-frame" style="aspect-ratio:' + spec.ratio + ';width:min(100%,calc(60vh * ' + spec.ratio + '))"><canvas></canvas></div>' +
+        '<label class="crop-zoom"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="1"></label>' +
+        '<p class="hint">Drag the photo to position it. Saved as ' + spec.outW + ' × ' + spec.outH + ' px.</p>' +
+        '<div class="crop-act"><button type="button" class="btn ghost" data-c="0">Cancel</button><button type="button" class="btn" data-c="1">Use this crop</button></div></div>';
+      document.body.appendChild(box);
+      var cv = box.querySelector('canvas'), frame = box.querySelector('.crop-frame'), zoom = box.querySelector('input');
+      var z = 1, cx = w / 2, cy = h / 2, FW, FH, s0, dpr = window.devicePixelRatio || 1;
+      function rect() {
+        var sc = s0 * z, vw = FW / sc, vh = FH / sc;
+        cx = Math.min(Math.max(cx, vw / 2), w - vw / 2); cy = Math.min(Math.max(cy, vh / 2), h - vh / 2);
+        return { x: cx - vw / 2, y: cy - vh / 2, w: vw, h: vh };
+      }
+      function draw() {
+        FW = frame.clientWidth; FH = frame.clientHeight; s0 = Math.max(FW / w, FH / h);
+        cv.width = Math.round(FW * dpr); cv.height = Math.round(FH * dpr);
+        var r = rect(); cv.getContext('2d').drawImage(src, r.x, r.y, r.w, r.h, 0, 0, cv.width, cv.height);
+      }
+      var drag = null;
+      cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener('pointermove', function (e) {
+        if (!drag) return; var sc = s0 * z;
+        cx -= (e.clientX - drag.x) / sc; cy -= (e.clientY - drag.y) / sc; drag = { x: e.clientX, y: e.clientY }; draw();
+      });
+      cv.addEventListener('pointerup', function () { drag = null; });
+      cv.addEventListener('wheel', function (e) { e.preventDefault(); z = Math.min(3, Math.max(1, z - e.deltaY / 500)); zoom.value = z; draw(); }, { passive: false });
+      zoom.addEventListener('input', function () { z = +zoom.value; draw(); });
+      function done(ok) { var r = ok ? rect() : null; document.body.removeChild(box); resolve(r); }
+      box.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1'); });
+      box.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(false); });
+      requestAnimationFrame(draw);
+      box.querySelector('[data-c="1"]').focus();
+    });
   }
   async function addFiles(files) {
     var w = curWork(); if (!w || !files.length) return;
@@ -223,7 +306,7 @@
     var added = 0;
     for (var i = 0; i < files.length; i++) {
       try {
-        var src = await readImage(files[i]);
+        var src = await readImage(files[i], 'photo');
         w.images.push({ src: src, caption: '', alt: '', cover: false });
         added++;
       } catch (e) { toast(e.message, 'err'); }
@@ -327,15 +410,15 @@
           '<button type="button" class="btn sm danger" data-act="seq-remove" data-s="' + si + '">Remove sequence</button></div>' +
           '<div class="grid2"><label class="f"><span>Title</span><input type="text" data-seq="title" data-s="' + si + '" value="' + esc(q.title) + '" placeholder="e.g. Site analysis"></label>' +
           '<label class="f"><span>Short note</span><input type="text" data-seq="note" data-s="' + si + '" value="' + esc(q.note) + '" placeholder="e.g. Reading the land before drawing the house."></label></div>' +
-          listHTML(w, 'seq:' + si, [['title', 'Frame title'], ['text', 'What this layer adds']], 'frame') + '</div>';
+          specHint('frame') + listHTML(w, 'seq:' + si, [['title', 'Frame title'], ['text', 'What this layer adds']], 'frame') + '</div>';
       }).join('') +
       '<div><button type="button" class="btn sm ghost" data-act="seq-add">+ Add a concept sequence</button></div></section>' +
 
-      '<section class="card"><h2 class="serif">Drawings</h2><p class="hint">Plans, sections, sketches. Shown on white in their own grid, and open large when clicked.</p>' +
+      '<section class="card"><h2 class="serif">Drawings</h2><p class="hint">Plans, sections, sketches. Shown on white in their own grid, and open large when clicked.</p>' + specHint('drawing') +
       listHTML(w, 'drawings', [['caption', 'Caption (e.g. Ground floor plan)']], 'drawing') + '</section>' +
 
       '<section class="card"><h2 class="serif">Photos</h2>' +
-      '<p class="hint">Drag photos in, or use Add photos. Large photos are resized for the web. The cover photo shows first on the project card and page; this order is the slideshow order.</p>' +
+      '<p class="hint">Drag photos in, or use Add photos. The cover photo shows first on the project card and page; this order is the slideshow order.</p>' + specHint('photo') +
       '<div class="drop" data-drop="">' +
       (w.images.length ? '<div class="imgs">' + w.images.map(function (im, j) { return imageCard(im, j, w); }).join('') + '</div>'
         : '<div class="empty">No photos yet. Drop them here.</div>') +
@@ -371,7 +454,7 @@
           '<div class="im-body"><label class="f"><span>Title</span><input type="text" data-fld="title" data-i="' + i + '" value="' + esc(f.title) + '"></label>' +
           '<label class="f"><span>Text</span><textarea rows="3" data-fld="text" data-i="' + i + '">' + esc(f.text) + '</textarea></label>' +
           '<label class="f"><span>Describe the photo (for screen readers)</span><input type="text" data-fld="alt" data-i="' + i + '" value="' + esc(f.image.alt) + '"></label>' +
-          '<div class="im-actions"><label class="btn sm">Replace photo<input type="file" accept="image/*" data-act="replace-field" data-i="' + i + '" hidden></label><span class="sp"></span>' +
+          specHint('field') + '<div class="im-actions"><label class="btn sm">Replace photo<input type="file" accept="image/*" data-act="replace-field" data-i="' + i + '" hidden></label><span class="sp"></span>' +
           '<label class="check"><input type="checkbox" data-fld="hidden" data-i="' + i + '"' + (f.hidden ? ' checked' : '') + '> Hide on Home</label></div>' +
           '</div></figure></div></section>';
       }).join('');
@@ -405,6 +488,9 @@
       '<label class="check"><input type="checkbox" data-set="careers.showTab"' + (k.showTab ? ' checked' : '') + '> <span><b>Show the Job Enquiry tab</b> in the menu, footer and About page</span></label>' +
       '<label class="check"><input type="checkbox" data-set="careers.portalOpen"' + (k.portalOpen ? ' checked' : '') + (k.showTab ? '' : ' disabled') + '> <span><b>Job portal open</b> — people can send applications from the form</span></label>' +
       '<p class="hint" style="margin:0">' + (!k.showTab ? 'The tab is removed. Anyone with an old link sees “Applications are closed right now”.' : !k.portalOpen ? 'The tab shows, but the form is hidden and the page says applications are closed.' : 'The tab shows and the application form is open.') + '</p></section>' +
+      '<section class="card"><h2 class="serif">Now hiring notice</h2><p class="hint">A looping strip at the top of the Job Enquiry page: “We are now searching for …”. Shown only while the job portal is open.</p>' +
+      '<label class="check"><input type="checkbox" data-set="careers.hiringOn"' + (k.hiringOn ? ' checked' : '') + '> <span><b>Show the “now hiring” notice</b></span></label>' +
+      '<label class="f"><span>Positions (one per line)</span><textarea rows="3" data-set="careers.hiringRoles" placeholder="e.g. Architect (2+ years)&#10;Interior designer">' + esc(k.hiringRoles) + '</textarea></label></section>' +
       '<section class="card"><h2 class="serif">Internships</h2><p class="hint">The notice shown at the top of the Job Enquiry page.</p>' +
       '<div class="opts">' +
       radio('accepting', 'We are now accepting interns', 'Green notice. “Intern” can be chosen in the form.') +
@@ -415,6 +501,41 @@
       '<label class="f"><span>Internship duration (shown when accepting)</span><input type="text" data-set="careers.internDuration" value="' + esc(k.internDuration) + '" placeholder="e.g. 6 months, starting June 2027"></label>' +
       '<label class="f"><span>Extra message (optional)</span><textarea rows="3" data-set="careers.message" placeholder="e.g. Send your portfolio as one PDF under 10 MB.">' + esc(k.message) + '</textarea></label>' +
       '</section>';
+  }
+  function teamHTML() {
+    var t = S.site.team, f = t.founders, ft = thumb(f.photo.src);
+    function photoBox(src, ratio) { var u = thumb(src); return '<div class="im-ph" style="aspect-ratio:' + ratio + '">' + (u ? '<img src="' + esc(u) + '" alt="">' : '<span class="ph-person" aria-hidden="true"></span>') + (src.indexOf('pending:') === 0 ? '<span class="badge new">New</span>' : '') + '</div>'; }
+    return '<div class="ed-head"><div><p class="kicker">Team page</p><h1 class="serif">Team</h1></div>' +
+      '<a class="btn ghost sm" href="' + SITE_URL + 'team.html" target="_blank" rel="noopener">View on website</a></div>' +
+      '<section class="card"><h2 class="serif">The founders &amp; philosophy</h2><div class="page-imgs"><figure class="im">' + photoBox(f.photo.src, '4/5') +
+      '<div class="im-body">' + specHint('founders') +
+      '<div class="im-actions"><label class="btn sm">' + (ft ? 'Replace photo' : 'Upload photo') + '<input type="file" accept="image/*" data-act="team-photo" data-i="founders" hidden></label>' +
+      (f.photo.src ? '<button type="button" class="btn sm danger" data-act="team-photo-remove" data-i="founders">Remove photo</button>' : '') + '</div>' +
+      '<label class="f"><span>Caption under the photo</span><input type="text" data-tf="caption" value="' + esc(f.photo.caption) + '"></label>' +
+      '</div></figure></div>' +
+      '<label class="f"><span>Philosophy line (shown as a quote)</span><input type="text" data-tf="quote" value="' + esc(f.quote) + '"></label>' +
+      '<label class="f"><span>About the studio</span><textarea rows="4" data-tf="text">' + esc(f.text) + '</textarea></label>' +
+      f.people.map(function (x, i) {
+        return '<div class="seq"><div class="seq-head"><span class="kicker">Founder ' + pad(i + 1) + '</span><span class="sp"></span><button type="button" class="btn sm danger" data-act="founder-remove" data-i="' + i + '">Remove</button></div>' +
+          '<label class="f"><span>Name (e.g. Ar. Firstname Lastname)</span><input type="text" data-fp="name" data-i="' + i + '" value="' + esc(x.name) + '"></label>' +
+          '<label class="f"><span>A few lines about them</span><textarea rows="3" data-fp="bio" data-i="' + i + '">' + esc(x.bio) + '</textarea></label></div>';
+      }).join('') +
+      '<div><button type="button" class="btn sm ghost" data-act="founder-add">+ Add a founder</button></div></section>' +
+
+      '<section class="card"><h2 class="serif">The crew</h2>' +
+      '<label class="f"><span>Statement above the team</span><input type="text" data-tf="crewTitle" value="' + esc(t.crewTitle) + '"></label>' + specHint('portrait') +
+      '<div class="li-list">' + t.people.map(function (x, i) {
+        return '<figure class="li">' + photoBox(x.photo.src, '4/5') + '<div class="li-body">' +
+          '<label class="f"><span>Name</span><input type="text" data-tm="name" data-i="' + i + '" value="' + esc(x.name) + '"></label>' +
+          '<label class="f"><span>Role</span><input type="text" data-tm="role" data-i="' + i + '" value="' + esc(x.role) + '"></label>' +
+          '<label class="f"><span>Group (for the filter)</span><select data-tm="group" data-i="' + i + '">' + GROUPS.map(function (g) { return '<option value="' + g[0] + '"' + (x.group === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') + '</select></label>' +
+          '<div class="im-actions"><label class="btn sm ghost">' + (x.photo.src ? 'Replace' : 'Photo') + '<input type="file" accept="image/*" data-act="team-photo" data-i="' + i + '" hidden></label>' +
+          (x.photo.src ? '<button type="button" class="ic" data-act="team-photo-remove" data-i="' + i + '" aria-label="Remove photo">⌫</button>' : '') + '<span class="sp"></span>' +
+          '<button type="button" class="ic" data-act="member-move" data-dir="-1" data-i="' + i + '" aria-label="Move earlier"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="ic" data-act="member-move" data-dir="1" data-i="' + i + '" aria-label="Move later"' + (i === t.people.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="btn sm danger" data-act="member-remove" data-i="' + i + '">Remove</button></div></div></figure>';
+      }).join('') + '</div>' +
+      '<div><button type="button" class="btn sm" data-act="member-add">+ Add a team member</button></div></section>';
   }
   function setPath(path, v) {
     var parts = path.split('.'), o = S.site.settings;
@@ -429,7 +550,7 @@
       '<div class="im-body"><h2 class="serif" style="font-size:24px;margin:0">' + esc(title) + '</h2><p class="hint" style="margin:0">' + esc(note) + '</p>' +
       (withCaption ? '<label class="f"><span>Caption</span><input type="text" data-page="' + key + '" data-pf="caption" value="' + esc(im.caption || '') + '"></label>' : '') +
       '<label class="f"><span>Describe the photo (for screen readers)</span><input type="text" data-page="' + key + '" data-pf="alt" value="' + esc(im.alt) + '"></label>' +
-      '<div class="im-actions"><label class="btn sm">Replace photo<input type="file" accept="image/*" data-act="replace-page" data-key="' + key + '" hidden></label></div>' +
+      specHint(key === 'heroImage' ? 'hero' : 'studio') + '<div class="im-actions"><label class="btn sm">Replace photo<input type="file" accept="image/*" data-act="replace-page" data-key="' + key + '" hidden></label></div>' +
       '</div></figure>';
   }
   function pageHTML() {
@@ -446,6 +567,7 @@
     if (S.sel === 'fields') { ed.innerHTML = fieldsHTML(); return; }
     if (S.sel === 'contact') { ed.innerHTML = contactHTML(); return; }
     if (S.sel === 'careers') { ed.innerHTML = careersHTML(); return; }
+    if (S.sel === 'team') { ed.innerHTML = teamHTML(); return; }
     var w = curWork();
     if (!w) { S.sel = 'page'; return renderEditor(); }
     ed.innerHTML = workHTML(w, S.sel);
@@ -521,6 +643,23 @@
         var y = L[j]; L[j] = L[k3]; L[k3] = y;
       }
       setDirty(true); renderEditor();
+    } else if (act === 'founder-add') {
+      S.site.team.founders.people.push({ name: '', bio: '' }); setDirty(true); renderEditor();
+    } else if (act === 'founder-remove') {
+      if (!confirm('Remove this founder?')) return;
+      S.site.team.founders.people.splice(j, 1); setDirty(true); renderEditor();
+    } else if (act === 'member-add') {
+      S.site.team.people.push({ name: '', role: '', group: 'arch', photo: { src: '', alt: '' } }); setDirty(true); renderEditor();
+      var ms = document.querySelectorAll('[data-tm=name]'); if (ms.length) ms[ms.length - 1].focus();
+    } else if (act === 'member-remove') {
+      if (!confirm('Remove ' + (S.site.team.people[j].name || 'this team member') + ' from the team page?')) return;
+      S.site.team.people.splice(j, 1); setDirty(true); renderEditor();
+    } else if (act === 'member-move') {
+      var TP = S.site.team.people, k4 = j + (+t.dataset.dir); if (k4 < 0 || k4 >= TP.length) return;
+      var tm = TP[j]; TP[j] = TP[k4]; TP[k4] = tm; setDirty(true); renderEditor();
+    } else if (act === 'team-photo-remove') {
+      var ph0 = t.dataset.i === 'founders' ? S.site.team.founders.photo : S.site.team.people[j].photo;
+      ph0.src = ''; setDirty(true); renderEditor();
     } else if (act === 'phone-add') {
       S.site.settings.contact.phones.push({ number: '', whatsapp: true }); setDirty(true); renderEditor();
       var pl = document.querySelectorAll('[data-phone=number]'); if (pl.length) pl[pl.length - 1].focus();
@@ -567,6 +706,15 @@
       var fd = S.site.fields[+t.dataset.i];
       if (t.dataset.fld === 'alt') fd.image.alt = t.value; else fd[t.dataset.fld] = t.value;
       setDirty(true);
+    } else if (t.dataset.tf) {
+      if (t.dataset.tf === 'crewTitle') S.site.team.crewTitle = t.value;
+      else if (t.dataset.tf === 'caption') S.site.team.founders.photo.caption = t.value;
+      else S.site.team.founders[t.dataset.tf] = t.value;
+      setDirty(true);
+    } else if (t.dataset.fp) {
+      S.site.team.founders.people[+t.dataset.i][t.dataset.fp] = t.value; setDirty(true);
+    } else if (t.dataset.tm) {
+      S.site.team.people[+t.dataset.i][t.dataset.tm] = t.value; setDirty(true);
     } else if (t.dataset.phone === 'number') {
       S.site.settings.contact.phones[+t.dataset.i].number = t.value; setDirty(true);
     } else if (t.dataset.set && t.type !== 'checkbox' && t.type !== 'radio') {
@@ -598,25 +746,32 @@
     } else if (t.dataset.act === 'li-add' && w) {
       var L = listOf(w, t.dataset.list), files = Array.prototype.slice.call(t.files), n0 = 0;
       for (var q = 0; q < files.length; q++) {
-        try { L.push({ src: await readImage(files[q]) }); n0++; } catch (err) { toast(err.message, 'err'); }
+        try { L.push({ src: await readImage(files[q], t.dataset.list === 'drawings' ? 'drawing' : 'frame') }); n0++; } catch (err) { toast(err.message, 'err'); }
       }
       if (n0) { setDirty(true); renderEditor(); toast(n0 + (n0 > 1 ? ' images added.' : ' image added.') + ' They go online when you publish.'); }
     } else if (t.dataset.act === 'li-replace' && w && t.files[0]) {
-      try { listOf(w, t.dataset.list)[+t.dataset.i].src = await readImage(t.files[0]); setDirty(true); renderEditor(); toast('Image replaced. It goes online when you publish.'); }
+      try { listOf(w, t.dataset.list)[+t.dataset.i].src = await readImage(t.files[0], t.dataset.list === 'drawings' ? 'drawing' : 'frame'); setDirty(true); renderEditor(); toast('Image replaced. It goes online when you publish.'); }
       catch (err) { toast(err.message, 'err'); }
+    } else if (t.dataset.act === 'team-photo' && t.files[0]) {
+      try {
+        var fo = t.dataset.i === 'founders', ph1 = fo ? S.site.team.founders.photo : S.site.team.people[+t.dataset.i].photo;
+        ph1.src = await readImage(t.files[0], fo ? 'founders' : 'portrait');
+        setDirty(true); renderEditor(); toast('Photo added. It goes online when you publish.');
+      } catch (err) { if (err.message !== 'Upload cancelled.') toast(err.message, 'err'); }
+      t.value = '';
     } else if (t.dataset.act === 'replace-field' && t.files[0]) {
-      try { S.site.fields[+t.dataset.i].image.src = await readImage(t.files[0]); setDirty(true); renderEditor(); toast('Photo replaced. It goes online when you publish.'); }
+      try { S.site.fields[+t.dataset.i].image.src = await readImage(t.files[0], 'field'); setDirty(true); renderEditor(); toast('Photo replaced. It goes online when you publish.'); }
       catch (err) { toast(err.message, 'err'); }
     } else if (t.dataset.act === 'add-files') {
       await addFiles(Array.prototype.slice.call(t.files));
     } else if (t.dataset.act === 'replace' && w && t.files[0]) {
       try {
-        w.images[+t.dataset.i].src = await readImage(t.files[0]);
+        w.images[+t.dataset.i].src = await readImage(t.files[0], 'photo');
         setDirty(true); renderList(); renderEditor(); toast('Photo replaced. It goes online when you publish.');
       } catch (err) { toast(err.message, 'err'); }
     } else if (t.dataset.act === 'replace-page' && t.files[0]) {
       try {
-        S.site[t.dataset.key].src = await readImage(t.files[0]);
+        S.site[t.dataset.key].src = await readImage(t.files[0], t.dataset.key === 'heroImage' ? 'hero' : 'studio');
         setDirty(true); renderList(); renderEditor(); toast('Photo replaced. It goes online when you publish.');
       } catch (err) { toast(err.message, 'err'); }
     }
@@ -684,7 +839,7 @@
       function mapImg(im, prefix) {
         if (im && im.src && im.src.indexOf('pending:') === 0) {
           var pid = im.src.slice(8);
-          if (!uploads[pid]) uploads[pid] = 'images/works/' + (slugify(prefix) || 'photo') + '-' + pid + '.jpg';
+          if (!uploads[pid]) uploads[pid] = 'images/works/' + (slugify(prefix) || 'photo') + '-' + pid + '.' + (S.pending[pid].ext || 'jpg');
           im.src = uploads[pid];
         }
       }

@@ -43,7 +43,8 @@
       igUrl: ig ? 'https://www.instagram.com/' + ig + '/' : '', location: c.location || '',
       jobs: k.showTab !== false, portal: k.showTab !== false && k.portalOpen !== false,
       intern: ['accepting', 'closed', 'full'].indexOf(k.internship) >= 0 ? k.internship : 'hidden',
-      internDuration: k.internDuration || '', jobsMsg: k.message || ''
+      internDuration: k.internDuration || '', jobsMsg: k.message || '',
+      hiring: k.hiringOn ? String(k.hiringRoles || '').split(/\n|,/).map(function (r) { return r.trim(); }).filter(Boolean) : []
     };
   }
   var SET = (function () { try { return norm(JSON.parse(localStorage.getItem('nm_settings') || 'null')); } catch (e) { return norm(null); } })();
@@ -269,7 +270,7 @@
     $$('[data-contact-aside]').forEach(function (el) { el.innerHTML = asideHTML(); });
     $$('[data-contact-rows]').forEach(function (el) { el.innerHTML = rowsHTML(); });
     $$('[data-done]').forEach(function (el) {
-      var p = SET.phones.filter(function (x) { return x.wa; })[0];
+      var p = el.closest('form[data-form=job]') ? null : SET.phones.filter(function (x) { return x.wa; })[0];
       el.innerHTML = 'If nothing opened, write to <a href="mailto:' + esc(EMAILx()) + '" style="text-decoration: underline">' + esc(EMAILx()) + '</a>' + (p ? ' or WhatsApp ' + esc(p.show) : '') + '.';
     });
     $$('.nm a[href^="mailto:"]').forEach(function (a) {
@@ -301,6 +302,12 @@
       }).join('') || (SET.jobsMsg ? '<div class="notice on"><span class="notice-dot" aria-hidden="true"></span><div><p class="body">' + esc(SET.jobsMsg) + '</p></div></div>' : '');
       st.hidden = !st.innerHTML;
     }
+    var hb = $('#hiring');
+    if (!hb) { document.querySelector('.phead').insertAdjacentHTML('beforebegin', '<div id="hiring"></div>'); hb = $('#hiring'); }
+    if (SET.portal && SET.hiring.length) {
+      var line = '<span><i class="tk-dot" aria-hidden="true"></i>We are now searching for ' + SET.hiring.map(function (r) { return '<b>' + esc(r) + '</b>'; }).join(' · ') + '<em>Apply below ↓</em></span>';
+      hb.innerHTML = '<a class="ticker" href="#job-grid" aria-label="We are now searching for ' + esc(SET.hiring.join(', ')) + '. Apply below."><div class="ticker-track" aria-hidden="true">' + line + line + line + line + '</div></a>';
+    } else hb.innerHTML = '';
     if (form) {
       form.hidden = !SET.portal;
       var sel = form.querySelector('[name=Position]');
@@ -587,12 +594,12 @@
         (im.caption ? '<figcaption class="cap">' + esc(im.caption) + '</figcaption>' : '') + '</figure>';
     }).join('');
     var prev = works[(k - 1 + works.length) % works.length], next = works[(k + 1) % works.length];
-    var pn = works.length > 1 ? '<nav class="pn-top" aria-label="Other projects">' +
-      '<a href="project.html?id=' + encodeURIComponent(prev.id) + '"><span class="eyebrow">← Previous project</span><span class="pn-t">' + esc(prev.title) + '</span></a>' +
-      '<a href="project.html?id=' + encodeURIComponent(next.id) + '"><span class="eyebrow">Next project →</span><span class="pn-t">' + esc(next.title) + '</span></a></nav>' : '';
+    var pn = works.length > 1 ? '<nav class="pn" aria-label="More projects">' +
+      '<a href="project.html?id=' + encodeURIComponent(prev.id) + '"><span class="pn-img"><img src="' + esc((ordered(prev)[0] || {}).src || '') + '" alt="" loading="lazy"></span><span class="eyebrow">← Previous</span><span class="h3">' + esc(prev.title) + '</span></a>' +
+      '<a href="project.html?id=' + encodeURIComponent(next.id) + '"><span class="pn-img"><img src="' + esc((ordered(next)[0] || {}).src || '') + '" alt="" loading="lazy"></span><span class="eyebrow">Next →</span><span class="h3">' + esc(next.title) + '</span></a></nav>' : '';
 
     box.innerHTML =
-      '<section class="phead"><div class="wrap">' + pn + '<div class="phead-text">' +
+      '<section class="phead"><div class="wrap"><div class="phead-text">' +
       '<p class="crumb"><a href="projects.html">Projects</a><span>/</span><a href="projects.html?cat=' + cat + '">' + esc(catName(cat)) + '</a></p>' +
       '<h1 class="h1">' + esc(w.title) + '<span class="em">.</span></h1>' +
       (w.summary ? '<p class="lead">' + esc(w.summary) + (w.place ? ' — ' + esc(w.place) : '') + '</p>' : '') +
@@ -617,7 +624,7 @@
       '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px"><p class="h2">Collection</p><p class="small">' + imgs.length + ' photos · tap to enlarge</p></div>' +
       '<div class="coll" id="coll">' + coll + '</div>' +
       (imgs.length > COLL ? '<div class="coll-more" hidden><button class="btn btn-line" type="button" data-more aria-expanded="true" aria-controls="coll">Show fewer photos</button></div>' : '') +
-      '</div></section>';
+      '<div style="margin-top:56px">' + pn + '</div></div></section>';
 
     var vbox = $('.viewer', box);
     var s = Slider(vbox, {
@@ -782,7 +789,33 @@
 
   forms();
 
-  /* ---------- team: filter chips ---------- */
+  /* ---------- team: founders + crew from content/site.json (team) ---------- */
+  var COLS = [1, 2, 3, 4, 6, 2, 4, 5, 6, 1, 3];
+  function teamPage(t) {
+    if (!t) return;
+    var f = t.founders || {};
+    var ph = $('#founders-photo');
+    if (ph) ph.outerHTML = '<div id="founders-photo">' + (f.photo && f.photo.src ? '<img src="' + esc(f.photo.src) + '" alt="' + esc(f.photo.alt || 'The founders of naked matter') + '">' : '<div class="person-ph duo" role="img" aria-label="Photo of the founders, coming soon"></div>') + '</div>';
+    var cap = $('#founders-cap'); if (cap) cap.textContent = (f.photo && f.photo.caption) || '';
+    var names = (f.people || []).filter(function (x) { return x && x.name; });
+    var q = $('#founders-quote');
+    if (q) q.innerHTML = (f.quote ? '<p><em>“' + esc(f.quote) + '”</em>' + (names.length ? ' is the idea naked matter was started on, by its founder' + (names.length > 1 ? 's ' : ' ') + names.map(function (x) { return '<b>' + esc(x.name) + '</b>'; }).join(' and ') + '.' : '') + '</p>' : '') +
+      (f.text ? '<p>' + esc(f.text) + '</p>' : '');
+    var bios = $('#founders-bios');
+    if (bios) bios.innerHTML = names.map(function (x, i) { return '<div><span class="small">' + ('0' + (i + 1)).slice(-2) + '</span><h3 class="h3">' + esc(x.name) + '</h3>' + (x.bio ? '<p class="body">' + esc(x.bio) + '</p>' : '') + '</div>'; }).join('');
+    var ct = $('#c-title'); if (ct && t.crewTitle) ct.textContent = t.crewTitle;
+    var pe = $('#people');
+    if (pe && Array.isArray(t.people)) pe.innerHTML = t.people.filter(function (x) { return x && (x.name || x.role); }).map(function (x, i) {
+      return '<figure class="person" style="--c:' + COLS[i % COLS.length] + '" data-group="' + esc(x.group || 'studio') + '">' +
+        (x.photo && x.photo.src ? '<div class="person-img"><img src="' + esc(x.photo.src) + '" alt="' + esc(x.photo.alt || x.name || '') + '" loading="lazy" decoding="async"></div>' : '<div class="person-ph" role="img" aria-label="Photo coming soon"></div>') +
+        '<figcaption><b>' + esc(x.name) + '</b><span>' + esc(x.role || '') + '</span></figcaption></figure>';
+    }).join('');
+    // chips with nobody in them are hidden
+    $$('[data-filter]').forEach(function (b) {
+      var g = b.getAttribute('data-filter');
+      b.hidden = g !== 'all' && !t.people.some(function (x) { return x.group === g; });
+    });
+  }
   if (PAGE === 'team') {
     var people = $('#people');
     $$('[data-filter]').forEach(function (b) {
@@ -841,6 +874,7 @@
       if (PAGE === 'about') aboutPage(data);
       if (PAGE === 'projects') projectsPage(works);
       if (PAGE === 'project') projectPage(works);
+      if (PAGE === 'team') teamPage(data.team);
     })
     .catch(function () {
       var el = $('#pj-grid') || $('#project');
