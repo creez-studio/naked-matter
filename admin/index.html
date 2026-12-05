@@ -157,6 +157,11 @@ main#editor{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:
 .crop-frame canvas:active{cursor:grabbing}
 .crop-zoom{display:flex;align-items:center;gap:12px;font-size:14px}
 .crop-zoom input{flex:1}
+.al-box{width:min(820px,100%)}
+.al-frame{background:#fff;outline:1px solid var(--line)}
+.al-frame:focus-visible{outline:2px solid var(--clay)}
+.al-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.al-row .crop-zoom{flex:1;min-width:200px}
 .crop-act{display:flex;justify-content:flex-end;gap:8px}
 .ratios{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .ratio{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}

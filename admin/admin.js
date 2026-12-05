@@ -240,11 +240,14 @@
     }
     var c = document.createElement('canvas'), ctx;
     if (spec.pad) {
-      // never cropped: the whole image sits on white inside the frame
+      // placed by hand in the fixed frame, on white (or the same placement as the last one)
+      var A = spec.align || {}, P;
+      if (A.auto && A.start && A.start.w === w && A.start.h === h) P = A.start;
+      else { P = await alignDialog(src, spec, A); if (!P) throw new Error('Upload cancelled.'); }
+      S._place = S._place || {}; if (A.key) S._place[A.key] = P; if (P.op != null) S._op = P.op;
       c.width = spec.outW; c.height = spec.outH; ctx = c.getContext('2d');
       ctx.fillStyle = spec.pad; ctx.fillRect(0, 0, c.width, c.height);
-      var f = Math.min(c.width / w, c.height / h), dw = w * f, dh = h * f;
-      ctx.drawImage(src, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+      ctx.drawImage(src, P.x, P.y, w * P.s, h * P.s);
     } else if (spec.ratio) {
       var r = spec.batch && spec.batch.auto ? { x: (w - cw) / 2, y: (h - ch) / 2, w: cw, h: ch } : await cropDialog(src, spec);
       if (!r) throw new Error('Upload cancelled.');
@@ -274,8 +277,8 @@
      slots with a ratio open the crop tool so the layout never gets a wrong shape */
   var SPECS = {
     photo: { label: 'A project photo', min: 1200, max: 2400, hint: 'Landscape or portrait · at least 1200 px on the long side (best 2400 px) · up to 25 MB · saved as WebP, max 2400 px.' },
-    drawing: { label: 'A drawing', min: 1200, pad: '#ffffff', ratio: 4 / 3, outW: 2400, outH: 1800, q: 0.9, hint: 'Frame 4 : 3 · at least 1200 px on the long side (best 2400 px) · never cropped: the whole drawing is placed on white to fit 4 : 3 · saved 2400 × 1800 px WebP.' },
-    frame: { label: 'A concept frame', min: 1200, pad: '#ffffff', ratio: 16 / 10, outW: 1600, outH: 1000, q: 0.9, hint: 'Frame 16 : 10 · at least 1200 px wide · export every frame of a sequence at the same size (best 1600 × 1000 px) · never cropped, placed on white to fit, so the layers stay aligned.' },
+    drawing: { label: 'A drawing', min: 1200, pad: '#ffffff', ratio: 4 / 3, outW: 2400, outH: 1800, q: 0.9, hint: 'Frame 4 : 3 · at least 1200 px on the long side (best 2400 px) · never cropped: the whole drawing is placed on white to fit 4 : 3 · saved 2400 × 1800 px WebP. You place and size it after choosing.' },
+    frame: { label: 'A concept frame', min: 1200, pad: '#ffffff', ratio: 16 / 10, outW: 1600, outH: 1000, q: 0.9, hint: 'Frame 16 : 10 · at least 1200 px wide · export every frame of a sequence at the same size (best 1600 × 1000 px) · you place each frame after choosing, with an onion skin of the previous frame to line the layers up exactly.' },
     hero: { label: 'The hero photo', min: 1920, ratio: 16 / 9, outW: 2400, outH: 1350, minW: 1920, minH: 1080, hint: 'Wide 16 : 9 · at least 1920 × 1080 px · you crop it after choosing · keep the subject central, phones show the middle part · saved 2400 × 1350 px WebP.' },
     studio: { label: 'The studio photo', min: 1600, ratio: 2, outW: 2400, outH: 1200, minW: 1600, minH: 800, hint: 'Wide 2 : 1 · at least 1600 × 800 px · you crop it after choosing · saved 2400 × 1200 px WebP.' },
     field: { label: 'A field photo', min: 1000, ratio: 0.8, outW: 1200, outH: 1500, minW: 800, minH: 1000, hint: 'Portrait 4 : 5 · at least 800 × 1000 px · you crop it after choosing · saved 1200 × 1500 px WebP.' },
@@ -340,6 +343,99 @@
       requestAnimationFrame(draw);
       box.querySelector('[data-c="1"]').focus();
     });
+  }
+  // place an image in a fixed frame: drag, scale (smaller than the frame leaves white around it),
+  // arrow keys nudge 1 px (Shift 10), onion skin of the previous frame to line layers up exactly
+  function alignDialog(src, spec, o) {
+    return new Promise(function (resolve) {
+      var w = src.width || src.naturalWidth, h = src.height || src.naturalHeight, OW = spec.outW, OH = spec.outH;
+      var fit = Math.min(OW / w, OH / h);
+      function centred(sc) { return { s: sc, x: (OW - w * sc) / 2, y: (OH - h * sc) / 2 }; }
+      var X = o.start && o.start.w === w && o.start.h === h ? { s: o.start.s, x: o.start.x, y: o.start.y } : centred(fit);
+      var box = document.createElement('div'); box.className = 'crop';
+      box.innerHTML = '<div class="crop-box al-box" role="dialog" aria-modal="true" aria-label="Place image"><p class="kicker">Place · ' + esc(spec.label) + (o.n ? ' · ' + esc(o.n) : '') + '</p>' +
+        '<div class="crop-frame al-frame" tabindex="0" style="aspect-ratio:' + OW + '/' + OH + ';width:min(100%,calc(54vh * ' + (OW / OH) + '))"><canvas></canvas></div>' +
+        '<div class="al-row"><label class="crop-zoom"><span>Size</span><input type="range" data-a="z" min="0.3" max="4" step="0.005" value="' + (X.s / fit) + '"></label>' +
+        '<button type="button" class="btn sm ghost" data-a="fit">Fit whole</button><button type="button" class="btn sm ghost" data-a="fill">Fill frame</button>' +
+        (o.start ? '<button type="button" class="btn sm ghost" data-a="last">Same as last</button>' : '') + '</div>' +
+        (o.onion ? '<div class="al-row"><label class="check"><input type="checkbox" data-a="on"' + (o.onionOff ? '' : ' checked') + '> <span><b>Onion skin</b> · ' + esc(o.onionName) + '</span></label>' +
+          '<label class="crop-zoom"><span>Opacity</span><input type="range" data-a="op" min="0.05" max="1" step="0.01" value="' + (o.op || 0.4) + '"></label>' +
+          '<label class="check"><input type="checkbox" data-a="diff"> <span>Difference view (lines that match turn dark)</span></label></div>' : '') +
+        '<p class="hint">Drag to move · Size slider or mouse wheel to scale · arrow keys nudge 1 px (Shift + arrow: 10 px) · saved ' + OW + ' × ' + OH + ' px on white. <span class="crop-px"></span></p>' +
+        '<div class="crop-act"><button type="button" class="btn ghost" data-c="0">' + (o.many ? 'Skip this one' : 'Cancel') + '</button>' +
+        (o.many ? '<button type="button" class="btn ghost" data-c="2">Same placement for the rest</button>' : '') +
+        '<button type="button" class="btn" data-c="1">Use this placement</button></div></div>';
+      document.body.appendChild(box);
+      var cv = box.querySelector('canvas'), frame = box.querySelector('.al-frame'), zi = box.querySelector('[data-a="z"]');
+      var onOn = box.querySelector('[data-a="on"]'), onOp = box.querySelector('[data-a="op"]'), onDiff = box.querySelector('[data-a="diff"]');
+      var dpr = window.devicePixelRatio || 1;
+      function draw() {
+        var FW = frame.clientWidth, FH = frame.clientHeight, kk = FW / OW * dpr;
+        cv.width = Math.round(FW * dpr); cv.height = Math.round(FH * dpr);
+        var g = cv.getContext('2d');
+        g.fillStyle = spec.pad || '#ffffff'; g.fillRect(0, 0, cv.width, cv.height);
+        g.drawImage(src, X.x * kk, X.y * kk, w * X.s * kk, h * X.s * kk);
+        if (o.onion && onOn.checked && o.onion.naturalWidth) {
+          g.save();
+          if (onDiff.checked) { g.globalCompositeOperation = 'difference'; g.globalAlpha = 1; } else g.globalAlpha = +onOp.value;
+          g.drawImage(o.onion, 0, 0, cv.width, cv.height); g.restore();
+        }
+        box.querySelector('.crop-px').textContent = 'Image ' + Math.round(w * X.s) + ' × ' + Math.round(h * X.s) + ' px at ' + Math.round(X.x) + ', ' + Math.round(X.y) + (X.s > 1.001 ? ' · enlarged, may look soft' : '') + '.';
+      }
+      function scaleTo(sc, cx, cy) {
+        sc = Math.max(fit * 0.3, Math.min(fit * 4, sc));
+        if (cx == null) { cx = OW / 2; cy = OH / 2; }
+        var r = sc / X.s; X.x = cx - (cx - X.x) * r; X.y = cy - (cy - X.y) * r; X.s = sc; zi.value = sc / fit; draw();
+      }
+      var drag = null;
+      cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); frame.focus(); });
+      cv.addEventListener('pointermove', function (e) {
+        if (!drag) return; var k = frame.clientWidth / OW;
+        X.x += (e.clientX - drag.x) / k; X.y += (e.clientY - drag.y) / k; drag = { x: e.clientX, y: e.clientY }; draw();
+      });
+      cv.addEventListener('pointerup', function () { drag = null; });
+      cv.addEventListener('wheel', function (e) {
+        e.preventDefault(); var r = cv.getBoundingClientRect(), k = r.width / OW;
+        scaleTo(X.s * (1 - e.deltaY / 800), (e.clientX - r.left) / k, (e.clientY - r.top) / k);
+      }, { passive: false });
+      zi.addEventListener('input', function () { scaleTo(+zi.value * fit); });
+      box.addEventListener('input', function (e) { if (e.target !== zi) draw(); });
+      box.addEventListener('change', draw);
+      if (o.onion && !o.onion.complete) o.onion.addEventListener('load', draw);
+      function done(ok) {
+        document.body.removeChild(box);
+        resolve(ok ? { s: X.s, x: X.x, y: X.y, w: w, h: h, op: onOp ? +onOp.value : null } : null);
+      }
+      box.addEventListener('click', function (e) {
+        var a = e.target.closest('[data-a]');
+        if (a && a.tagName === 'BUTTON') {
+          if (a.dataset.a === 'fit') X = centred(fit);
+          if (a.dataset.a === 'fill') X = centred(Math.max(OW / w, OH / h));
+          if (a.dataset.a === 'last') X = { s: o.start.s * (o.start.w / w), x: o.start.x, y: o.start.y };
+          zi.value = X.s / fit; draw(); return;
+        }
+        var b = e.target.closest('[data-c]'); if (!b) return;
+        if (b.dataset.c === '2') o.all = true;
+        done(b.dataset.c !== '0');
+      });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') return done(false);
+        var d = e.shiftKey ? 10 : 1, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+        if (m && e.target.type !== 'range') { e.preventDefault(); X.x += m[0]; X.y += m[1]; draw(); }
+      });
+      requestAnimationFrame(draw);
+      frame.focus();
+    });
+  }
+  // options for placing a drawing / concept frame: onion skin = the one before it (or after, for the first)
+  function alignOpts(w, key, at, many) {
+    var L = listOf(w, key) || [], isD = key === 'drawings', ref = L[at - 1] || L[at + 1];
+    S._place = S._place || {};
+    var o = { key: key, many: many, n: (isD ? 'drawing ' : 'frame ') + (at + 1), start: S._place[key], op: S._op, onionOff: isD,
+      onionName: (L[at - 1] ? 'previous ' : 'next ') + (isD ? 'drawing' : 'frame') + ' (' + pad(L[at - 1] ? at : at + 2) + ')' };
+    var t = ref && thumb(ref.src);
+    if (t) { var im = new Image(); im.crossOrigin = 'anonymous'; im.src = t; o.onion = im; }
+    return o;
   }
   async function addFiles(files) {
     var w = curWork(); if (!w || !files.length) return;
@@ -486,11 +582,12 @@
     return '<div class="li-list">' + list.map(function (it, j) {
       var t = thumb(it.src), isNew = it.src.indexOf('pending:') === 0;
       return '<figure class="li">' +
-        '<div class="li-ph">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + '<span class="badge">' + pad(j + 1) + '</span>' + (isNew ? '<span class="badge new">New</span>' : '') + '</div>' +
+        '<div class="li-ph" style="aspect-ratio:' + (key === 'drawings' ? '4/3' : '16/10') + '">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '') + '<span class="badge">' + pad(j + 1) + '</span>' + (isNew ? '<span class="badge new">New</span>' : '') + '</div>' +
         '<div class="li-body">' + props.map(function (pr) {
           return '<label class="f"><span>' + esc(pr[1]) + '</span><input type="text" data-li="' + pr[0] + '" data-list="' + key + '" data-i="' + j + '" value="' + esc(it[pr[0]] || '') + '"></label>';
         }).join('') +
-        '<div class="im-actions"><label class="btn sm ghost">Replace<input type="file" accept="image/*" data-act="li-replace" data-list="' + key + '" data-i="' + j + '" hidden></label><span class="sp"></span>' +
+        '<div class="im-actions"><label class="btn sm ghost">Replace<input type="file" accept="image/*" data-act="li-replace" data-list="' + key + '" data-i="' + j + '" hidden></label>' +
+        (t ? '<button type="button" class="btn sm ghost" data-act="li-place" data-list="' + key + '" data-i="' + j + '">Adjust placement</button>' : '') + '<span class="sp"></span>' +
         '<button type="button" class="ic" data-act="li-move" data-list="' + key + '" data-dir="-1" data-i="' + j + '" aria-label="Move ' + noun + ' ' + (j + 1) + ' earlier"' + (j === 0 ? ' disabled' : '') + '>↑</button>' +
         '<button type="button" class="ic" data-act="li-move" data-list="' + key + '" data-dir="1" data-i="' + j + '" aria-label="Move ' + noun + ' ' + (j + 1) + ' later"' + (j === list.length - 1 ? ' disabled' : '') + '>↓</button>' +
         '<button type="button" class="btn sm danger" data-act="li-remove" data-list="' + key + '" data-i="' + j + '">Remove</button></div></div></figure>';
@@ -674,6 +771,15 @@
       setDirty(true);
       select(S.site.works.length ? Math.max(0, S.sel - 1) : 'page');
       toast('Work deleted. Publish to remove it from the website.');
+    } else if (act === 'li-place' && w) {
+      (async function (key, jj) {
+        try {
+          var it = listOf(w, key)[jj], b = await (await fetch(thumb(it.src))).blob();
+          it.src = await readImage(new File([b], 'layer-' + (jj + 1) + '.webp', { type: b.type || 'image/webp' }),
+            Object.assign({}, SPECS[key === 'drawings' ? 'drawing' : 'frame'], { min: 0, align: alignOpts(w, key, jj, false) }));
+          setDirty(true); renderEditor(); toast('Placement saved. It goes online when you publish.');
+        } catch (err) { if (err.message !== 'Upload cancelled.') toast('Could not adjust: ' + err.message, 'err'); }
+      })(t.dataset.list, j);
     } else if (act === 'recrop' && w) {
       (async function (im) {
         try {
@@ -825,14 +931,23 @@
       if (t.dataset.set === 'maintenance.on') renderList();
       setDirty(true); renderList(); renderEditor();
     } else if (t.dataset.act === 'li-add' && w) {
-      var L = listOf(w, t.dataset.list), files = Array.prototype.slice.call(t.files), n0 = 0;
+      var key = t.dataset.list, L = listOf(w, key), files = Array.prototype.slice.call(t.files), n0 = 0, auto = false;
       for (var q = 0; q < files.length; q++) {
-        try { L.push({ src: await readImage(files[q], t.dataset.list === 'drawings' ? 'drawing' : 'frame') }); n0++; } catch (err) { toast(err.message, 'err'); }
+        try {
+          var ao = alignOpts(w, key, L.length, files.length > 1); ao.auto = auto;
+          L.push({ src: await readImage(files[q], Object.assign({}, SPECS[key === 'drawings' ? 'drawing' : 'frame'], { align: ao })) }); n0++;
+          if (ao.all) auto = true;
+        } catch (err) { if (err.message !== 'Upload cancelled.') toast(err.message, 'err'); }
       }
+      t.value = '';
       if (n0) { setDirty(true); renderEditor(); toast(n0 + (n0 > 1 ? ' images added.' : ' image added.') + ' They go online when you publish.'); }
     } else if (t.dataset.act === 'li-replace' && w && t.files[0]) {
-      try { listOf(w, t.dataset.list)[+t.dataset.i].src = await readImage(t.files[0], t.dataset.list === 'drawings' ? 'drawing' : 'frame'); setDirty(true); renderEditor(); toast('Image replaced. It goes online when you publish.'); }
-      catch (err) { toast(err.message, 'err'); }
+      try {
+        var k2 = t.dataset.list, j2 = +t.dataset.i;
+        listOf(w, k2)[j2].src = await readImage(t.files[0], Object.assign({}, SPECS[k2 === 'drawings' ? 'drawing' : 'frame'], { align: alignOpts(w, k2, j2, false) }));
+        setDirty(true); renderEditor(); toast('Image replaced. It goes online when you publish.');
+      } catch (err) { if (err.message !== 'Upload cancelled.') toast(err.message, 'err'); }
+      t.value = '';
     } else if (t.dataset.act === 'team-photo' && t.files[0]) {
       try {
         var fo = t.dataset.i === 'founders', ph1 = fo ? S.site.team.founders.photo : S.site.team.people[+t.dataset.i].photo;
