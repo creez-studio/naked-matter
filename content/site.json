@@ -95,23 +95,28 @@
       "drawings": [
         {
           "src": "images/works/venugopalan/sketch.jpg",
-          "caption": "Concept sketch"
+          "caption": "Concept sketch",
+          "alt": ""
         },
         {
           "src": "images/works/venugopalan/site-plan.jpg",
-          "caption": "Site plan"
+          "caption": "Site plan",
+          "alt": ""
         },
         {
           "src": "images/works/venugopalan/ground-floor-plan.jpg",
-          "caption": "Ground floor plan"
+          "caption": "Ground floor plan",
+          "alt": ""
         },
         {
           "src": "images/works/venugopalan/mezzanine-plan.jpg",
-          "caption": "Mezzanine floor plan"
+          "caption": "Mezzanine floor plan",
+          "alt": ""
         },
         {
           "src": "images/works/venugopalan/axonometric.jpg",
-          "caption": "Axonometric view"
+          "caption": "Axonometric view",
+          "alt": ""
         }
       ],
       "images": [
@@ -514,8 +519,8 @@
       "internship": "hidden",
       "internDuration": "",
       "message": "",
-      "hiringOn": false,
-      "hiringRoles": ""
+      "hiringOn": true,
+      "hiringRoles": "We are now searching for Interior Designer "
     }
   },
   "fields": [
@@ -523,6 +528,7 @@
       "id": "architecture",
       "title": "Architecture",
       "text": "Homes and places shaped from the site — its sun, wind and matter — and built with laterite, stone, timber and light.",
+      "hidden": false,
       "image": {
         "src": "images/ram-aerial.jpg",
         "alt": "ram earth from above"
@@ -532,6 +538,7 @@
       "id": "interior",
       "title": "Interior",
       "text": "Rooms that carry the building inside: honest materials, made furniture, and daylight that moves through the day.",
+      "hidden": false,
       "image": {
         "src": "images/works/venugopalan/r23.jpg",
         "alt": "Double-height living room with timber screens"
@@ -541,6 +548,7 @@
       "id": "landscaping",
       "title": "Landscaping",
       "text": "Courtyards, gardens and edges planted to keep the land cool, shaded and alive around the house.",
+      "hidden": false,
       "image": {
         "src": "images/works/venugopalan/r21.jpg",
         "alt": "Courtyard garden with a frangipani tree"
