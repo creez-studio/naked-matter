@@ -10,6 +10,335 @@
   },
   "works": [
     {
+      "id": "venugopalan-residence",
+      "title": "venugopalan residence",
+      "summary": "A courtyard house of stone, brick and tile",
+      "place": "Chayyom Bazar, Kasaragod",
+      "matter": "Rubble stone, brick, laterite, timber, clay tile",
+      "layout": "gallery",
+      "categories": [
+        "architecture",
+        "interior"
+      ],
+      "featured": true,
+      "headline": "A house that starts from the site: its sun, its winds and its road.",
+      "description": "A single-storey family home with a small mezzanine, planned around a central courtyard. The site was read first — the road, the sun path and the prevailing winds — and the house was zoned from it: a public front to the road, common spaces around the courtyard, and private bedrooms set back where the breeze moves through. Rubble stone, brick jali, timber screens and clay-tile roofs keep it cool and open.",
+      "closing": "",
+      "hidden": false,
+      "facts": [
+        {
+          "label": "Status",
+          "value": "Design"
+        },
+        {
+          "label": "Built-up area",
+          "value": "1,887.9 sq ft (ground 1,785.7 · mezzanine 102.7)"
+        },
+        {
+          "label": "Plot",
+          "value": "26.9 cents"
+        },
+        {
+          "label": "Programme",
+          "value": "3 bedrooms with toilets, living, dining, courtyard, kitchen, outer kitchen, laundry, carporch"
+        }
+      ],
+      "sequences": [
+        {
+          "title": "Site analysis",
+          "note": "Reading the land before drawing the house.",
+          "frames": [
+            {
+              "src": "images/works/venugopalan/site-1.jpg",
+              "title": "The site",
+              "text": "The land and its entry from the road."
+            },
+            {
+              "src": "images/works/venugopalan/site-2.jpg",
+              "title": "Orientation",
+              "text": "North, south, east and west laid over the site."
+            },
+            {
+              "src": "images/works/venugopalan/site-3.jpg",
+              "title": "The plot",
+              "text": "The part of the land chosen for the house."
+            },
+            {
+              "src": "images/works/venugopalan/site-4.jpg",
+              "title": "Sun and wind",
+              "text": "The sun path and the prevailing winds across the plot."
+            }
+          ]
+        },
+        {
+          "title": "Zoning",
+          "note": "From the road inwards: public, common, private.",
+          "frames": [
+            {
+              "src": "images/works/venugopalan/zone-1.jpg",
+              "title": "Road and entry",
+              "text": "The plot, its road edge and the way in."
+            },
+            {
+              "src": "images/works/venugopalan/zone-2.jpg",
+              "title": "Zones",
+              "text": "Parking and a public zone to the road, common spaces at the centre, private rooms behind, linked by a transition space."
+            },
+            {
+              "src": "images/works/venugopalan/zone-3.jpg",
+              "title": "Wind flow",
+              "text": "The zones checked against the wind, so air moves through every room."
+            }
+          ]
+        }
+      ],
+      "drawings": [
+        {
+          "src": "images/works/venugopalan/sketch.jpg",
+          "caption": "Concept sketch"
+        },
+        {
+          "src": "images/works/venugopalan/site-plan.jpg",
+          "caption": "Site plan"
+        },
+        {
+          "src": "images/works/venugopalan/ground-floor-plan.jpg",
+          "caption": "Ground floor plan"
+        },
+        {
+          "src": "images/works/venugopalan/mezzanine-plan.jpg",
+          "caption": "Mezzanine floor plan"
+        },
+        {
+          "src": "images/works/venugopalan/axonometric.jpg",
+          "caption": "Axonometric view"
+        }
+      ],
+      "images": [
+        {
+          "src": "images/works/venugopalan/r13.jpg",
+          "caption": "Approach from the road",
+          "alt": "venugopalan residence: approach from the road"
+        },
+        {
+          "src": "images/works/venugopalan/r14.jpg",
+          "caption": "Street edge and compound wall",
+          "alt": "venugopalan residence: street edge and compound wall"
+        },
+        {
+          "src": "images/works/venugopalan/r15.jpg",
+          "caption": "Drive, garden and carporch",
+          "alt": "venugopalan residence: drive, garden and carporch"
+        },
+        {
+          "src": "images/works/venugopalan/r16.jpg",
+          "caption": "Front garden",
+          "alt": "venugopalan residence: front garden",
+          "cover": true
+        },
+        {
+          "src": "images/works/venugopalan/r17.jpg",
+          "caption": "Round window in the brick wall",
+          "alt": "venugopalan residence: round window in the brick wall"
+        },
+        {
+          "src": "images/works/venugopalan/r18.jpg",
+          "caption": "Entrance gable",
+          "alt": "venugopalan residence: entrance gable"
+        },
+        {
+          "src": "images/works/venugopalan/r19.jpg",
+          "caption": "Verandah of stone and timber",
+          "alt": "venugopalan residence: verandah of stone and timber"
+        },
+        {
+          "src": "images/works/venugopalan/r20.jpg",
+          "caption": "Entry court, brick and stone",
+          "alt": "venugopalan residence: entry court, brick and stone"
+        },
+        {
+          "src": "images/works/venugopalan/r21.jpg",
+          "caption": "Courtyard garden",
+          "alt": "venugopalan residence: courtyard garden"
+        },
+        {
+          "src": "images/works/venugopalan/r22.jpg",
+          "caption": "Living room",
+          "alt": "venugopalan residence: living room"
+        },
+        {
+          "src": "images/works/venugopalan/r23.jpg",
+          "caption": "Double-height living with the mezzanine",
+          "alt": "venugopalan residence: double-height living with the mezzanine"
+        },
+        {
+          "src": "images/works/venugopalan/r24.jpg",
+          "caption": "Living room, garden side",
+          "alt": "venugopalan residence: living room, garden side"
+        },
+        {
+          "src": "images/works/venugopalan/r25.jpg",
+          "caption": "Living room under the stone wall",
+          "alt": "venugopalan residence: living room under the stone wall"
+        },
+        {
+          "src": "images/works/venugopalan/r26.jpg",
+          "caption": "Dining and kitchen",
+          "alt": "venugopalan residence: dining and kitchen"
+        },
+        {
+          "src": "images/works/venugopalan/r27.jpg",
+          "caption": "Dining, stair and courtyard",
+          "alt": "venugopalan residence: dining, stair and courtyard"
+        },
+        {
+          "src": "images/works/venugopalan/r28.jpg",
+          "caption": "Dining room",
+          "alt": "venugopalan residence: dining room"
+        },
+        {
+          "src": "images/works/venugopalan/r29.jpg",
+          "caption": "Courtyard door",
+          "alt": "venugopalan residence: courtyard door"
+        },
+        {
+          "src": "images/works/venugopalan/r30.jpg",
+          "caption": "Stair and brick jali",
+          "alt": "venugopalan residence: stair and brick jali"
+        },
+        {
+          "src": "images/works/venugopalan/r31.jpg",
+          "caption": "Wash area by the courtyard",
+          "alt": "venugopalan residence: wash area by the courtyard"
+        },
+        {
+          "src": "images/works/venugopalan/r32.jpg",
+          "caption": "Prayer court with water",
+          "alt": "venugopalan residence: prayer court with water"
+        },
+        {
+          "src": "images/works/venugopalan/r33.jpg",
+          "caption": "Laterite wall and clay jali",
+          "alt": "venugopalan residence: laterite wall and clay jali"
+        },
+        {
+          "src": "images/works/venugopalan/r34.jpg",
+          "caption": "Study niche",
+          "alt": "venugopalan residence: study niche"
+        },
+        {
+          "src": "images/works/venugopalan/r35.jpg",
+          "caption": "Kitchen counter",
+          "alt": "venugopalan residence: kitchen counter"
+        },
+        {
+          "src": "images/works/venugopalan/r36.jpg",
+          "caption": "Kitchen",
+          "alt": "venugopalan residence: kitchen"
+        },
+        {
+          "src": "images/works/venugopalan/r37.jpg",
+          "caption": "Kitchen",
+          "alt": "venugopalan residence: kitchen"
+        },
+        {
+          "src": "images/works/venugopalan/r38.jpg",
+          "caption": "Kitchen and pantry",
+          "alt": "venugopalan residence: kitchen and pantry"
+        },
+        {
+          "src": "images/works/venugopalan/r39.jpg",
+          "caption": "Laundry",
+          "alt": "venugopalan residence: laundry"
+        },
+        {
+          "src": "images/works/venugopalan/r40.jpg",
+          "caption": "Outer kitchen",
+          "alt": "venugopalan residence: outer kitchen"
+        },
+        {
+          "src": "images/works/venugopalan/r41.jpg",
+          "caption": "Outer wash area",
+          "alt": "venugopalan residence: outer wash area"
+        },
+        {
+          "src": "images/works/venugopalan/r42.jpg",
+          "caption": "Toilet",
+          "alt": "venugopalan residence: toilet"
+        },
+        {
+          "src": "images/works/venugopalan/r43.jpg",
+          "caption": "Bedroom with stone wall",
+          "alt": "venugopalan residence: bedroom with stone wall"
+        },
+        {
+          "src": "images/works/venugopalan/r44.jpg",
+          "caption": "Bedroom with stone wall",
+          "alt": "venugopalan residence: bedroom with stone wall"
+        },
+        {
+          "src": "images/works/venugopalan/r45.jpg",
+          "caption": "Bedroom window seat",
+          "alt": "venugopalan residence: bedroom window seat"
+        },
+        {
+          "src": "images/works/venugopalan/r46.jpg",
+          "caption": "Bedroom wardrobe",
+          "alt": "venugopalan residence: bedroom wardrobe"
+        },
+        {
+          "src": "images/works/venugopalan/r47.jpg",
+          "caption": "Bedroom in terracotta",
+          "alt": "venugopalan residence: bedroom in terracotta"
+        },
+        {
+          "src": "images/works/venugopalan/r48.jpg",
+          "caption": "Bedroom in terracotta",
+          "alt": "venugopalan residence: bedroom in terracotta"
+        },
+        {
+          "src": "images/works/venugopalan/r49.jpg",
+          "caption": "Bedroom in terracotta",
+          "alt": "venugopalan residence: bedroom in terracotta"
+        },
+        {
+          "src": "images/works/venugopalan/r50.jpg",
+          "caption": "Bedroom window seat",
+          "alt": "venugopalan residence: bedroom window seat"
+        },
+        {
+          "src": "images/works/venugopalan/r51.jpg",
+          "caption": "Dressing",
+          "alt": "venugopalan residence: dressing"
+        },
+        {
+          "src": "images/works/venugopalan/r52.jpg",
+          "caption": "Bedroom",
+          "alt": "venugopalan residence: bedroom"
+        },
+        {
+          "src": "images/works/venugopalan/r53.jpg",
+          "caption": "Bedroom",
+          "alt": "venugopalan residence: bedroom"
+        },
+        {
+          "src": "images/works/venugopalan/r54.jpg",
+          "caption": "Bedroom",
+          "alt": "venugopalan residence: bedroom"
+        },
+        {
+          "src": "images/works/venugopalan/r55.jpg",
+          "caption": "Bedroom garden window",
+          "alt": "venugopalan residence: bedroom garden window"
+        },
+        {
+          "src": "images/works/venugopalan/r56.jpg",
+          "caption": "Toilet",
+          "alt": "venugopalan residence: toilet"
+        }
+      ]
+    },
+    {
       "id": "ram-earth",
       "title": "rammed Earth",
       "summary": "House under the canopy",
@@ -60,7 +389,8 @@
       ],
       "categories": [
         "architecture"
-      ]
+      ],
+      "featured": true
     },
     {
       "id": "mele-kudi",
@@ -160,6 +490,59 @@
       "categories": [
         "architecture"
       ]
+    }
+  ],
+  "settings": {
+    "contact": {
+      "email": "nakedmatterstudio@gmail.com",
+      "phones": [
+        {
+          "number": "+91 62358 89200",
+          "whatsapp": true
+        },
+        {
+          "number": "+91 80781 91915",
+          "whatsapp": true
+        }
+      ],
+      "instagram": "naked_matter",
+      "location": "Kasaragod, Kerala"
+    },
+    "careers": {
+      "showTab": true,
+      "portalOpen": true,
+      "internship": "hidden",
+      "internDuration": "",
+      "message": ""
+    }
+  },
+  "fields": [
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "text": "Homes and places shaped from the site — its sun, wind and matter — and built with laterite, stone, timber and light.",
+      "image": {
+        "src": "images/ram-aerial.jpg",
+        "alt": "ram earth from above"
+      }
+    },
+    {
+      "id": "interior",
+      "title": "Interior",
+      "text": "Rooms that carry the building inside: honest materials, made furniture, and daylight that moves through the day.",
+      "image": {
+        "src": "images/works/venugopalan/r23.jpg",
+        "alt": "Double-height living room with timber screens"
+      }
+    },
+    {
+      "id": "landscaping",
+      "title": "Landscaping",
+      "text": "Courtyards, gardens and edges planted to keep the land cool, shaded and alive around the house.",
+      "image": {
+        "src": "images/works/venugopalan/r21.jpg",
+        "alt": "Courtyard garden with a frangipani tree"
+      }
     }
   ]
 }

@@ -7,10 +7,32 @@
 
   var PAGE = document.body.getAttribute('data-page') || '';
   var root = document.querySelector('.nm');
-  var EMAIL = 'nakedmatterstudio@gmail.com';
-  var PHONES = [{ tel: '+916235889200', show: '+91 62358 89200', wa: '916235889200' },
-                { tel: '+918078191915', show: '+91 80781 91915', wa: '918078191915' }];
-  var IG = 'https://www.instagram.com/naked_matter/';
+  // contact details and careers switches come from content/site.json → settings
+  // (set in the editor). The last copy is kept in localStorage so pages draw right away.
+  var DEF = {
+    contact: { email: 'nakedmatterstudio@gmail.com', phones: [{ number: '+91 62358 89200', whatsapp: true }, { number: '+91 80781 91915', whatsapp: true }], instagram: 'naked_matter', location: 'Kasaragod, Kerala' },
+    careers: { showTab: true, portalOpen: true, internship: 'hidden', internDuration: '', message: '' }
+  };
+  function norm(s) {
+    s = s || {};
+    var c = Object.assign({}, DEF.contact, s.contact || {}), k = Object.assign({}, DEF.careers, s.careers || {});
+    var phones = (Array.isArray(c.phones) ? c.phones : []).filter(function (p) { return p && String(p.number || '').replace(/\D/g, '').length >= 6; }).map(function (p) {
+      var raw = String(p.number).trim(), d = raw.replace(/\D/g, '');
+      if (raw.charAt(0) !== '+' && d.length === 10) d = '91' + d;
+      return { show: raw, tel: '+' + d, wa: p.whatsapp === false ? '' : d };
+    });
+    var ig = String(c.instagram || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[@\/]/g, '');
+    return {
+      email: String(c.email || DEF.contact.email).trim(), phones: phones, ig: ig,
+      igUrl: ig ? 'https://www.instagram.com/' + ig + '/' : '', location: c.location || '',
+      jobs: k.showTab !== false, portal: k.showTab !== false && k.portalOpen !== false,
+      intern: ['accepting', 'closed', 'full'].indexOf(k.internship) >= 0 ? k.internship : 'hidden',
+      internDuration: k.internDuration || '', jobsMsg: k.message || ''
+    };
+  }
+  var SET = (function () { try { return norm(JSON.parse(localStorage.getItem('nm_settings') || 'null')); } catch (e) { return norm(null); } })();
+  function EMAILx() { return SET.email; }
+  function waNum() { for (var i = 0; i < SET.phones.length; i++) if (SET.phones[i].wa) return SET.phones[i].wa; return ''; }
   var CATS = [
     { id: 'architecture', name: 'Architecture' },
     { id: 'interior', name: 'Interior' },
@@ -53,11 +75,27 @@
   function ac(href) { return cur(href) ? ' aria-current="page"' : ''; }
 
   /* ---------- header + mobile menu ---------- */
+  function jobsLink(tag) {
+    if (!SET.jobs) return '';
+    var a = '<a href="careers.html"' + ac('careers.html') + '>Job Enquiry</a>';
+    return tag ? '<' + tag + '>' + a + '</' + tag + '>' : a;
+  }
+  function phoneLinks() { return SET.phones.map(function (p) { return '<a href="tel:' + p.tel + '">' + esc(p.show) + '</a>'; }).join(''); }
+  // Home: header and quick bar fade in at the end of the intro. When they are redrawn
+  // later (new settings arrived), keep them on the same clock.
+  var redraw = false;
+  function waitAttr(delay) {
+    if (PAGE !== 'home' || root.classList.contains('skipped')) return '';
+    if (!redraw) return ' wait"';
+    var left = delay - performance.now() / 1000;
+    return left < -1 ? '"' : ' wait" style="animation-delay:' + left.toFixed(2) + 's"';
+  }
   function headerHTML() {
     var cats = CATS.map(function (c) {
       return '<a href="projects.html?cat=' + c.id + '"' + ac('projects.html?cat=' + c.id) + '>' + c.name + ' <small data-count="' + c.id + '"></small></a>';
     }).join('');
-    return '<header class="hdr' + (PAGE === 'home' ? ' over wait' : '') + '" id="hdr">' +
+    var wt = waitAttr(5.25);
+    return '<header id="hdr" class="hdr' + (PAGE === 'home' ? ' over' : '') + (wt || '"') + '>' +
       '<a class="logo" href="index.html" aria-label="naked matter, home">naked<br>matter<i>.</i></a>' +
       '<nav class="nav" aria-label="Main">' +
       '<a href="index.html"' + ac('index.html') + '>Home</a>' +
@@ -65,10 +103,9 @@
       '<div class="dd"><a href="projects.html"' + (PAGE === 'projects' || PAGE === 'project' ? ' aria-current="page"' : '') + '>Projects</a>' +
       '<button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd-projects" aria-label="Show project categories">' + I.down + '</button>' +
       '<div class="dd-menu" id="dd-projects">' + cats + '<hr><a href="projects.html"' + ac('projects.html') + '>All projects <small data-count="all"></small></a></div></div>' +
-      '<a href="enquiry.html"' + ac('enquiry.html') + '>Project Enquiry</a>' +
-      '<a href="careers.html"' + ac('careers.html') + '>Job Enquiry</a>' +
+      '<a href="enquiry.html"' + ac('enquiry.html') + '>Project Enquiry</a>' + jobsLink() +
       '</nav>' +
-      '<div class="hdr-end"><a class="icon-btn ig" href="' + IG + '" target="_blank" rel="noopener" aria-label="naked matter on Instagram">' + I.ig + '</a>' +
+      '<div class="hdr-end">' + (SET.igUrl ? '<a class="icon-btn ig" href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener" aria-label="naked matter on Instagram">' + I.ig + '</a>' : '') +
       '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menu <i aria-hidden="true"></i></button></div>' +
       '</header>';
   }
@@ -83,12 +120,10 @@
       '<li><a href="index.html"' + ac('index.html') + '>Home</a></li>' +
       '<li><a href="about.html"' + ac('about.html') + '>About Us</a></li>' +
       '<li><a href="projects.html"' + ac('projects.html') + '>Projects</a><ul class="mnav-sub">' + cats + '</ul></li>' +
-      '<li><a href="enquiry.html"' + ac('enquiry.html') + '>Project Enquiry</a></li>' +
-      '<li><a href="careers.html"' + ac('careers.html') + '>Job Enquiry</a></li>' +
+      '<li><a href="enquiry.html"' + ac('enquiry.html') + '>Project Enquiry</a></li>' + jobsLink('li') +
       '</ul>' +
-      '<div class="mnav-foot"><a href="mailto:' + EMAIL + '">' + EMAIL + '</a>' +
-      PHONES.map(function (p) { return '<a href="tel:' + p.tel + '">' + p.show + '</a>'; }).join('') +
-      '<a href="' + IG + '" target="_blank" rel="noopener">Instagram @naked_matter</a></div></div>';
+      '<div class="mnav-foot"><a href="mailto:' + esc(EMAILx()) + '">' + esc(EMAILx()) + '</a>' + phoneLinks() +
+      (SET.igUrl ? '<a href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener">Instagram @' + esc(SET.ig) + '</a>' : '') + '</div></div>';
   }
 
   function endHTML() {
@@ -102,64 +137,76 @@
   }
 
   function footHTML() {
-    return '<footer class="foot dark"><div class="wrap">' +
+    var w = waNum(), p0 = SET.phones[0];
+    var wt = waitAttr(5.6);
+    return '<footer class="foot dark" id="foot"><div class="wrap">' +
       '<p class="foot-wm" aria-hidden="true">naked matter<i>.</i></p>' +
       '<div class="foot-grid">' +
-      '<div><h4>Explore</h4><a href="index.html">Home</a><a href="about.html">About Us</a><a href="projects.html">Projects</a><a href="enquiry.html">Project Enquiry</a><a href="careers.html">Job Enquiry</a></div>' +
+      '<div><h4>Explore</h4><a href="index.html">Home</a><a href="about.html">About Us</a><a href="projects.html">Projects</a><a href="enquiry.html">Project Enquiry</a>' + jobsLink() + '</div>' +
       '<div><h4>Projects</h4>' + CATS.map(function (c) { return '<a href="projects.html?cat=' + c.id + '">' + c.name + '</a>'; }).join('') + '</div>' +
-      '<div><h4>Contact</h4><a href="mailto:' + EMAIL + '">' + EMAIL + '</a>' + PHONES.map(function (p) { return '<a href="tel:' + p.tel + '">' + p.show + '</a>'; }).join('') + '</div>' +
-      '<div><h4>Follow</h4><a href="' + IG + '" target="_blank" rel="noopener">Instagram</a><a href="' + wa(PHONES[0].wa, WA_HI) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
+      '<div><h4>Contact</h4><a href="mailto:' + esc(EMAILx()) + '">' + esc(EMAILx()) + '</a>' + phoneLinks() + '</div>' +
+      '<div><h4>Follow</h4>' + (SET.igUrl ? '<a href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener">Instagram</a>' : '') +
+      (w ? '<a href="' + wa(w, WA_HI) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>' +
       '</div>' +
-      '<div class="foot-base"><span>© 2026 naked matter · art | architecture · Kasaragod, Kerala</span><span>It’s all about what you experience, your space, your life.</span></div>' +
+      '<div class="foot-base"><span>© 2026 naked matter · art | architecture' + (SET.location ? ' · ' + esc(SET.location) : '') + '</span><span>It’s all about what you experience, your space, your life.</span></div>' +
       '</div></footer>' +
-      '<div class="mbar' + (PAGE === 'home' ? ' wait' : '') + '" role="navigation" aria-label="Quick contact">' +
-      '<a class="btn btn-clay" href="' + wa(PHONES[0].wa, WA_HI) + '" target="_blank" rel="noopener">' + I.wa + ' WhatsApp</a>' +
-      '<a class="btn btn-light" href="tel:' + PHONES[0].tel + '">' + I.call + ' Call</a></div>';
+      (w || p0 ? '<div id="mbar" class="mbar' + (wt || '"') + ' role="navigation" aria-label="Quick contact">' +
+        (w ? '<a class="btn btn-clay" href="' + wa(w, WA_HI) + '" target="_blank" rel="noopener">' + I.wa + ' WhatsApp</a>' : '') +
+        (p0 ? '<a class="btn btn-light" href="tel:' + p0.tel + '">' + I.call + ' Call</a>' : '') + '</div>' : '');
   }
 
   function mount(id, html) { var el = document.getElementById(id); if (el) el.outerHTML = html; }
-  mount('hdr', headerHTML());
-  mount('end', endHTML());
-  mount('foot', footHTML());
-  document.body.insertAdjacentHTML('beforeend', mnavHTML());
-
-  /* header behaviour */
-  var hdr = $('#hdr'), dd = $('.dd'), mnav = $('#mnav'), menuBtn = $('.hdr .menu-btn');
-  if (dd) {
-    var ddBtn = $('.dd-btn', dd);
-    ddBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var open = !dd.classList.contains('open');
-      dd.classList.toggle('open', open); ddBtn.setAttribute('aria-expanded', open);
-    });
-    document.addEventListener('click', function (e) {
-      if (!dd.contains(e.target)) { dd.classList.remove('open'); ddBtn.setAttribute('aria-expanded', 'false'); }
-    });
+  function drawChrome(again) {
+    redraw = again;
+    if (again) {
+      ['mnav', 'mbar'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+    }
+    mount('hdr', headerHTML());
+    if (!again) mount('end', endHTML());
+    mount('foot', footHTML());
+    var m = document.getElementById('mbar'), f = document.getElementById('foot');
+    if (m && f && m.previousElementSibling !== f) f.insertAdjacentElement('afterend', m);
+    document.body.insertAdjacentHTML('beforeend', mnavHTML());
+    headerState(); watchMbar();
   }
+
+  /* header behaviour (delegated, so it keeps working when the header is redrawn) */
   function setMenu(open) {
+    var mnav = $('#mnav'), menuBtn = $('.hdr .menu-btn');
     mnav.classList.toggle('open', open);
     document.body.classList.toggle('lock', open);
     menuBtn.setAttribute('aria-expanded', open);
     if (open) $('[data-close]', mnav).focus(); else menuBtn.focus();
   }
-  menuBtn.addEventListener('click', function () { setMenu(true); });
-  $('[data-close]', mnav).addEventListener('click', function () { setMenu(false); });
+  function closeDd() { var d = $('.dd'); if (d) { d.classList.remove('open'); $('.dd-btn', d).setAttribute('aria-expanded', 'false'); } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.dd-btn');
+    if (b) {
+      var d = b.closest('.dd'), open = !d.classList.contains('open');
+      d.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+      return;
+    }
+    if (!e.target.closest('.dd')) closeDd();
+    if (e.target.closest('.hdr .menu-btn')) setMenu(true);
+    else if (e.target.closest('#mnav [data-close]')) setMenu(false);
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (mnav.classList.contains('open')) setMenu(false);
-    if (dd) { dd.classList.remove('open'); }
+    var mnav = $('#mnav');
+    if (mnav && mnav.classList.contains('open')) setMenu(false);
+    closeDd();
   });
 
   // on Home the header sits over the hero photo until you scroll past it
   function headerState() {
     if (PAGE !== 'home') return;
-    var hero = $('.hero');
+    var hero = $('.hero'), hdr = $('#hdr');
+    if (!hdr) return;
     var over = hero && window.scrollY < hero.offsetHeight - hdr.offsetHeight;
     hdr.classList.toggle('over', !!over);
   }
   window.addEventListener('scroll', headerState, { passive: true });
   window.addEventListener('resize', headerState);
-  headerState();
 
   // back to top
   document.addEventListener('click', function (e) {
@@ -167,13 +214,84 @@
   });
 
   // keep the mobile WhatsApp / Call bar off the end band and footer
-  var mbar = $('.mbar'), endband = $('.endband');
-  if (mbar && endband && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (en) {
-      var seen = en.some(function (x) { return x.isIntersecting; });
-      mbar.classList.toggle('away', seen);
-    }).observe(endband);
+  var mbarIO = null;
+  function watchMbar() {
+    var endband = $('.endband');
+    if (!endband || !('IntersectionObserver' in window)) return;
+    if (!mbarIO) mbarIO = new IntersectionObserver(function (en) {
+      var seen = en.some(function (x) { return x.isIntersecting; }), m = $('.mbar');
+      if (m) m.classList.toggle('away', seen);
+    });
+    mbarIO.disconnect(); mbarIO.observe(endband);
   }
+  drawChrome(false);
+
+  /* contact details written into the pages (asides, Home contact rows, form notes) */
+  function asideHTML() {
+    return '<a href="mailto:' + esc(EMAILx()) + '"><small>Email</small>' + esc(EMAILx()) + '</a>' +
+      SET.phones.map(function (p) { return '<a href="tel:' + p.tel + '"><small>Phone' + (p.wa ? ' · WhatsApp' : '') + '</small>' + esc(p.show) + '</a>'; }).join('') +
+      (SET.igUrl ? '<a href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener"><small>Instagram</small>@' + esc(SET.ig) + '</a>' : '') +
+      (SET.location ? '<div><small>Studio</small>' + esc(SET.location) + '</div>' : '');
+  }
+  function rowsHTML() {
+    var mailto = 'mailto:' + esc(EMAILx()) + '?subject=Project%20enquiry';
+    return '<div class="crow"><div><span class="eyebrow">Email</span><a class="cval" href="' + mailto + '">' + esc(EMAILx()) + '</a></div>' +
+      '<a class="icon-btn" href="' + mailto + '" aria-label="Send an email to naked matter">' + I.mail + '</a></div>' +
+      SET.phones.map(function (p) {
+        return '<div class="crow"><div><span class="eyebrow">Phone' + (p.wa ? ' · WhatsApp' : '') + '</span><a class="cval" href="tel:' + p.tel + '">' + esc(p.show) + '</a></div>' +
+          '<div class="crow-btns">' + (p.wa ? '<a class="btn btn-ghost" href="' + wa(p.wa, WA_HI) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(p.show) + '">WhatsApp</a>' : '') +
+          '<a class="btn btn-light" href="tel:' + p.tel + '" aria-label="Call ' + esc(p.show) + '">Call</a></div></div>';
+      }).join('') +
+      (SET.igUrl ? '<div class="crow"><div><span class="eyebrow">Instagram</span><a class="cval" href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener">@' + esc(SET.ig) + '</a></div>' +
+        '<a class="icon-btn" href="' + esc(SET.igUrl) + '" target="_blank" rel="noopener" aria-label="Open naked matter on Instagram">' + I.ig + '</a></div>' : '');
+  }
+  function pageContact() {
+    $$('[data-contact-aside]').forEach(function (el) { el.innerHTML = asideHTML(); });
+    $$('[data-contact-rows]').forEach(function (el) { el.innerHTML = rowsHTML(); });
+    $$('[data-done]').forEach(function (el) {
+      var p = SET.phones.filter(function (x) { return x.wa; })[0];
+      el.innerHTML = 'If nothing opened, write to <a href="mailto:' + esc(EMAILx()) + '" style="text-decoration: underline">' + esc(EMAILx()) + '</a>' + (p ? ' or WhatsApp ' + esc(p.show) : '') + '.';
+    });
+    $$('.nm a[href^="mailto:"]').forEach(function (a) {
+      var h = a.getAttribute('href'), q = h.indexOf('?');
+      a.setAttribute('href', 'mailto:' + EMAILx() + (q >= 0 ? h.slice(q) : ''));
+    });
+    $$('[data-jobs]').forEach(function (el) { el.hidden = !SET.jobs; });
+    careersPage();
+  }
+
+  /* careers page: open / closed portal and internship status, all set in the editor */
+  function careersPage() {
+    if (PAGE !== 'careers') return;
+    var st = $('#careers-status'), form = $('form[data-form=job]');
+    var msgs = [];
+    if (!SET.portal) {
+      msgs.push({ cls: 'off', title: 'Applications are closed right now.', text: 'We are not taking job applications at the moment. Follow us on Instagram to hear when we open again.' });
+    } else if (SET.intern === 'accepting') {
+      msgs.push({ cls: 'on', title: 'We are now accepting interns.', text: SET.internDuration ? 'Internship duration: ' + SET.internDuration + '.' : 'Choose “Intern” as the position below.' });
+    } else if (SET.intern === 'closed') {
+      msgs.push({ cls: 'off', title: 'We are not accepting interns right now.', text: 'Other positions are open below.' });
+    } else if (SET.intern === 'full') {
+      msgs.push({ cls: 'full', title: 'Our internship slots are full.', text: 'Other positions are open below.' });
+    }
+    if (st) {
+      st.innerHTML = msgs.map(function (m) {
+        return '<div class="notice ' + m.cls + '"><span class="notice-dot" aria-hidden="true"></span><div><p class="h3">' + esc(m.title) + '</p>' +
+          '<p class="body">' + esc(m.text) + '</p>' + (SET.jobsMsg ? '<p class="body">' + esc(SET.jobsMsg) + '</p>' : '') + '</div></div>';
+      }).join('') || (SET.jobsMsg ? '<div class="notice on"><span class="notice-dot" aria-hidden="true"></span><div><p class="body">' + esc(SET.jobsMsg) + '</p></div></div>' : '');
+      st.hidden = !st.innerHTML;
+    }
+    if (form) {
+      form.hidden = !SET.portal;
+      var sel = form.querySelector('[name=Position]');
+      if (sel) {
+        if (!sel._all) sel._all = sel.innerHTML;
+        sel.innerHTML = sel._all;
+        if (SET.intern === 'closed' || SET.intern === 'full') $$('option', sel).forEach(function (o) { if (o.value === 'Intern' || o.textContent === 'Intern') o.remove(); });
+      }
+    }
+  }
+  pageContact();
 
   /* ---------- slider (used by project cards and the big project viewer) ---------- */
   function Slider(box, o) {
@@ -327,8 +445,25 @@
       hero.src = data.heroImage.src; hero.alt = data.heroImage.alt || '';
     }
     heroTpl = $('.hero').outerHTML;
-    var el = $('#home-projects');
-    if (el) drawCards(el, works.slice(0, 6));
+    drawFields(data.fields, works);
+  }
+  var DEF_FIELDS = [
+    { id: 'architecture', title: 'Architecture', text: 'Homes and places shaped from the site — its sun, wind and matter — and built with laterite, stone, timber and light.', image: { src: 'images/ram-aerial.jpg', alt: '' } },
+    { id: 'interior', title: 'Interior', text: 'Rooms that carry the building inside: honest materials, made furniture, and daylight that moves through the day.', image: { src: 'images/works/venugopalan/r23.jpg', alt: '' } },
+    { id: 'landscaping', title: 'Landscaping', text: 'Courtyards, gardens and edges planted to keep the land cool, shaded and alive around the house.', image: { src: 'images/works/venugopalan/r21.jpg', alt: '' } }
+  ];
+  function drawFields(fields, works) {
+    var el = $('#home-fields'); if (!el) return;
+    fields = (Array.isArray(fields) && fields.length ? fields : DEF_FIELDS).filter(function (f) { return f && f.title && !f.hidden; });
+    el.innerHTML = fields.map(function (f, i) {
+      var n = works ? works.filter(function (w) { return w.categories.indexOf(f.id) >= 0; }).length : null;
+      var href = catName(f.id) ? 'projects.html?cat=' + f.id : 'projects.html';
+      return '<a class="field rv" href="' + href + '">' +
+        '<div class="field-media">' + (f.image && f.image.src ? '<img src="' + esc(f.image.src) + '" alt="' + esc(f.image.alt || '') + '" loading="lazy" decoding="async">' : '') + '</div>' +
+        '<div class="field-text"><span class="small">' + ['i.', 'ii.', 'iii.', 'iv.', 'v.', 'vi.'][i % 6] + '</span>' +
+        '<h3 class="h2">' + esc(f.title) + '</h3><p class="body">' + esc(f.text || '') + '</p>' +
+        '<span class="link">' + (n ? n + ' project' + (n === 1 ? '' : 's') : 'See projects') + ' ' + I.arrow + '</span></div></a>';
+    }).join('');
   }
 
   function aboutPage(data) {
@@ -350,6 +485,13 @@
       return '<a class="tab" href="projects.html' + (c.id ? '?cat=' + c.id : '') + '"' + (c.id === cat ? ' aria-current="page"' : '') + '>' + c.name + ' <small>' + n + '</small></a>';
     }).join('');
     var grid = $('#pj-grid');
+    var feat = cat ? [] : list.filter(function (w) { return w.featured; });
+    if (feat.length && feat.length < list.length) {
+      grid.insertAdjacentHTML('beforebegin', '<div class="sel-head"><p class="eyebrow">Selected works</p><span class="small">' + feat.length + '</span></div><div class="grid feat" id="pj-feat"></div>' +
+        '<div class="sel-head"><p class="eyebrow">More projects</p><span class="small">' + (list.length - feat.length) + '</span></div>');
+      drawCards($('#pj-feat'), feat);
+      list = list.filter(function (w) { return !w.featured; });
+    }
     if (list.length) drawCards(grid, list);
     else grid.outerHTML = '<div class="empty"><p class="h2">' + esc(catName(cat)) + ' projects are on their way.</p>' +
       '<p class="body">New work will be added here soon. Meanwhile, see all our projects or tell us about yours.</p>' +
@@ -379,7 +521,42 @@
       '<dt>Category</dt><dd>' + w.categories.map(function (c) { return '<a href="projects.html?cat=' + c + '">' + esc(catName(c)) + '</a>'; }).join(', ') + '</dd>' +
       (w.place ? '<dt>Location</dt><dd>' + esc(w.place) + '</dd>' : '') +
       (w.matter ? '<dt>Materials</dt><dd>' + esc(w.matter) + '</dd>' : '') +
+      (w.facts || []).filter(function (f) { return f && f.label && f.value; }).map(function (f) { return '<dt>' + esc(f.label) + '</dt><dd>' + esc(f.value) + '</dd>'; }).join('') +
       '<dt>Photos</dt><dd>' + imgs.length + '</dd></dl>';
+    var seqs = (w.sequences || []).map(function (q) {
+      return { title: q.title || '', note: q.note || '', frames: (q.frames || []).filter(function (f) { return f && f.src; }) };
+    }).filter(function (q) { return q.frames.length; });
+    var drawings = (w.drawings || []).filter(function (d) { return d && d.src; });
+    var stagesHTML = seqs.length ? '<section class="sec tight stages-sec" aria-label="Concept"><div class="wrap">' +
+      '<div class="sec-head"><p class="eyebrow">Concept</p><h2 class="h2">How the design came together</h2>' +
+      '<p class="small">' + (HOVER ? 'Click' : 'Tap') + ' the drawing to lay the next layer on top.</p></div>' +
+      seqs.map(function (q, qi) {
+        return '<div class="stage" data-stage="' + qi + '">' +
+          '<div class="stage-view" tabindex="0" role="button" aria-label="' + esc(q.title) + ': show the next layer">' +
+          q.frames.map(function (f, i) {
+            return '<img class="layer' + (i === 0 ? ' on' : '') + '" src="' + esc(f.src) + '" alt="' + esc(f.title || q.title + ' ' + (i + 1)) + '" loading="' + (qi === 0 && i < 2 ? 'eager' : 'lazy') + '" decoding="async">';
+          }).join('') +
+          '<span class="stage-n" data-n>01 / ' + ('0' + q.frames.length).slice(-2) + '</span>' +
+          '<span class="stage-tap" aria-hidden="true">' + (HOVER ? 'Click' : 'Tap') + ' for the next layer</span>' +
+          '<div class="stage-bar" aria-hidden="true">' + q.frames.map(function (f, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+          '</div>' +
+          '<div class="stage-side"><div class="stage-head"><span class="small">' + ('0' + (qi + 1)).slice(-2) + '</span><h3 class="h3">' + esc(q.title) + '</h3>' +
+          (q.note ? '<p class="body">' + esc(q.note) + '</p>' : '') + '</div>' +
+          '<ol class="stage-steps">' + q.frames.map(function (f, i) {
+            return '<li><button type="button" data-step="' + i + '"' + (i === 0 ? ' aria-current="step"' : '') + '><span class="n">' + ('0' + (i + 1)).slice(-2) + '</span>' +
+              '<span class="t"><b>' + esc(f.title || 'Layer ' + (i + 1)) + '</b>' + (f.text ? '<small>' + esc(f.text) + '</small>' : '') + '</span></button></li>';
+          }).join('') + '</ol>' +
+          '<div class="stage-ctl"><button class="v-btn" type="button" data-sprev aria-label="Previous layer">' + I.left + '</button>' +
+          '<button class="btn btn-line" type="button" data-splay>Play layers</button>' +
+          '<button class="v-btn" type="button" data-snext aria-label="Next layer">' + I.arrow + '</button></div>' +
+          '</div></div>';
+      }).join('') + '</div></section>' : '';
+    var drawHTML = drawings.length ? '<section class="sec tight" style="padding-top:0" aria-label="Drawings"><div class="wrap">' +
+      '<div class="sec-head row"><p class="h2">Drawings</p><p class="small">' + drawings.length + ' sheets · tap to enlarge</p></div>' +
+      '<div class="dwg">' + drawings.map(function (d, i) {
+        return '<figure><button type="button" data-dwg="' + i + '" aria-label="Open ' + esc(d.caption || 'drawing ' + (i + 1)) + ' larger"><img src="' + esc(d.src) + '" alt="' + esc(d.alt || d.caption || '') + '" loading="lazy" decoding="async"></button>' +
+          (d.caption ? '<figcaption class="cap">' + esc(d.caption) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div></div></section>' : '';
     var coll = imgs.map(function (im, i) {
       return '<figure style="margin:0"><button type="button" data-lb="' + i + '" aria-label="Open photo ' + (i + 1) + ' larger"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || im.caption || '') + '" loading="lazy"></button>' +
         (im.caption ? '<figcaption class="cap">' + esc(im.caption) + '</figcaption>' : '') + '</figure>';
@@ -409,7 +586,7 @@
       (w.headline ? '<p class="h2">' + esc(w.headline) + '</p>' : '') +
       (w.description ? '<p class="body">' + esc(w.description) + '</p>' : '') +
       (w.closing ? '<p class="h3 em">' + esc(w.closing) + '</p>' : '') +
-      '</div></div></section>' +
+      '</div></div></section>' + stagesHTML + drawHTML +
 
       '<section class="sec tight" style="padding-top:0"><div class="wrap">' +
       '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px"><p class="h2">Collection</p><p class="small">' + imgs.length + ' photos · tap to enlarge</p></div>' +
@@ -434,6 +611,11 @@
       if (t.hasAttribute('data-next')) s.go(s.i + 1, true);
       if (t.hasAttribute('data-lb')) lightbox(imgs, +t.getAttribute('data-lb'));
     });
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-dwg]');
+      if (t) lightbox(drawings, +t.getAttribute('data-dwg'));
+    });
+    $$('[data-stage]', box).forEach(function (el) { Stages(el); });
     vbox.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') s.go(s.i - 1, true);
       if (e.key === 'ArrowRight') s.go(s.i + 1, true);
@@ -444,6 +626,54 @@
       if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) > 40) s.go(s.i + (dx < 0 ? 1 : -1), true);
     });
+  }
+
+  /* ---------- concept stages: drawings laid one on top of the next ----------
+     Every frame of a sequence has the same size and framing, so frame i fades in
+     exactly over frame i-1 and the drawing seems to grow layer by layer. */
+  function Stages(el) {
+    var view = $('.stage-view', el), layers = $$('.layer', view), steps = $$('[data-step]', el), bars = $$('.stage-bar i', el);
+    var n = layers.length, idx = 0, timer = null, playBtn = $('[data-splay]', el);
+    function pad2(v) { return ('0' + v).slice(-2); }
+    function go(i) {
+      i = Math.max(0, Math.min(n - 1, i)); idx = i;
+      layers.forEach(function (l, k) { l.classList.toggle('on', k <= i); l.classList.toggle('top', k === i); });
+      bars.forEach(function (b, k) { b.classList.toggle('on', k <= i); });
+      steps.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('past', k < i); });
+      $('[data-n]', el).textContent = pad2(i + 1) + ' / ' + pad2(n);
+      el.classList.toggle('end', i === n - 1);
+    }
+    function stop() { clearInterval(timer); timer = null; playBtn.textContent = 'Play layers'; el.classList.remove('playing'); }
+    function play() {
+      if (timer) { stop(); return; }
+      if (idx === n - 1) go(0);
+      playBtn.textContent = 'Pause'; el.classList.add('playing');
+      timer = setInterval(function () { if (idx >= n - 1) stop(); else go(idx + 1); }, 1700);
+    }
+    function next() { stop(); go(idx === n - 1 ? 0 : idx + 1); }
+    view.addEventListener('click', next);
+    view.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(idx - 1); }
+    });
+    steps.forEach(function (b) { b.addEventListener('click', function () { stop(); go(+b.getAttribute('data-step')); }); });
+    $('[data-sprev]', el).addEventListener('click', function () { stop(); go(idx - 1); });
+    $('[data-snext]', el).addEventListener('click', function () { stop(); go(idx + 1); });
+    playBtn.addEventListener('click', play);
+    var x0 = null, swiped = false;
+    view.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; swiped = false; }, { passive: true });
+    view.addEventListener('touchend', function (e) {
+      if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { swiped = true; stop(); go(idx + (dx < 0 ? 1 : -1)); e.preventDefault(); }
+    });
+    // load the remaining layers once the viewer is close, so clicks never wait
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (en) {
+        if (en.some(function (x) { return x.isIntersecting; })) { layers.forEach(function (l) { l.loading = 'eager'; }); io.disconnect(); }
+      }, { rootMargin: '600px 0px' });
+      io.observe(el);
+    }
+    go(0);
   }
 
   /* ---------- enquiry forms (open WhatsApp or the email app, filled in) ---------- */
@@ -473,11 +703,11 @@
         var text = 'Hi naked matter,\n\n' + head + ' from the website:\n\n' + lines.join('\n') +
           (kind === 'job' ? (viaWa ? '\n\nI can send my CV and portfolio here.' : '\n\n(CV and portfolio attached)') : '');
         if (viaWa) {
-          window.open(wa(PHONES[0].wa, text), '_blank', 'noopener');
+          window.open(wa(waNum() || (SET.phones[0] || {}).tel.replace('+', ''), text), '_blank', 'noopener');
         } else {
           var pos = (f.querySelector('[name=Position]') || {}).value || '';
           var subject = head + (pos ? ' — ' + pos : '') + (name ? ' — ' + name : '');
-          location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+          location.href = 'mailto:' + EMAILx() + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
         }
         var done = $('[data-done]', f); if (done) done.hidden = false;
       });
@@ -490,6 +720,7 @@
     var b = $('[data-skip]');
     if (b) b.addEventListener('click', function () {
       root.classList.add('skipped');
+      [$('#hdr'), $('.mbar')].forEach(function (el) { if (el) el.style.animationDelay = ''; });
       var i = $('.intro'); if (i) i.remove();
     });
   }
@@ -500,9 +731,10 @@
       if (!e.target.closest('[data-replay]')) return;
       window.scrollTo(0, 0);
       root.classList.remove('skipped');
+      [$('#hdr'), $('.mbar')].forEach(function (el) { if (el) el.style.animationDelay = ''; });
       var t = document.createElement('div'); t.innerHTML = heroTpl;
       $('.hero').replaceWith(t.firstElementChild);
-      [hdr, mbar].forEach(function (el) { if (!el) return; el.classList.remove('wait'); void el.offsetWidth; el.classList.add('wait'); });
+      [$('#hdr'), $('.mbar')].forEach(function (el) { if (!el) return; el.classList.remove('wait'); void el.offsetWidth; el.classList.add('wait'); });
       headerState(); bindSkip();
     });
   }
@@ -510,11 +742,20 @@
   forms();
 
   /* ---------- content ---------- */
-  if (['home', 'about', 'projects', 'project'].indexOf(PAGE) < 0 && !$('[data-count]')) return;
+  function applySettings(raw) {
+    var n = norm(raw);
+    try { localStorage.setItem('nm_settings', JSON.stringify(raw || null)); } catch (e) {}
+    if (JSON.stringify(n) === JSON.stringify(SET)) return;
+    SET = n;
+    drawChrome(true);
+    pageContact();
+  }
+  if (PAGE === 'home') drawFields(null, null);
   fetch('content/site.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
       var works = visible(data);
+      applySettings(data.settings);
       counts(works);
       if (PAGE === 'home') homePage(data, works);
       if (PAGE === 'about') aboutPage(data);
@@ -522,7 +763,7 @@
       if (PAGE === 'project') projectPage(works);
     })
     .catch(function () {
-      var el = $('#home-projects') || $('#pj-grid') || $('#project');
+      var el = $('#pj-grid') || $('#project');
       if (el) el.innerHTML = '<p class="body" style="padding:24px 0">Projects could not load. Please refresh the page.</p>';
     });
 })();

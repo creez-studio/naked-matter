@@ -30,3 +30,13 @@ Sign-in uses a GitHub fine-grained token that you create:
 - `content/site.json` — works, text, captions, photo paths (written by the editor)
 - `images/` — original photos; `images/works/` — photos uploaded from the editor
 - `admin/` — the editor
+
+## Content set in the editor (content/site.json)
+
+- `works[].featured` — shows the project under "Selected works" on the Projects page.
+- `works[].facts`, `works[].drawings`, `works[].sequences` — project facts, drawing sheets, and concept
+  stages (frames of one sequence must share size and framing; they are layered one on top of the next).
+- `settings.contact` — email, phone numbers (WhatsApp on/off), Instagram, studio location; used on every page.
+- `settings.careers` — `showTab` (Job Enquiry tab), `portalOpen` (application form), `internship`
+  (`accepting` | `closed` | `full` | `hidden`), `internDuration`, `message`.
+- `fields` — the three fields of work on the Home page.

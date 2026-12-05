@@ -122,6 +122,30 @@ main#editor{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:
 #toast.ok{background:var(--ok);color:#fff}
 .busy-cover{position:fixed;inset:0;z-index:40;background:rgba(238,232,223,.55);cursor:progress}
 @media (max-width:760px){.side{position:static;max-width:none}.top{position:static}}
+.ic0{display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted)}
+.sel-work{align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sel-work input{margin-top:4px}
+.facts-ed{display:flex;flex-direction:column;gap:8px}
+.fact-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fact-row input[type=text]{flex:1 1 180px;min-width:0;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.fact-row .check{min-height:42px;flex:none}
+.seq{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.seq-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sp{flex:1}
+.li-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
+.li{margin:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.li-ph{position:relative;aspect-ratio:16/10;background:#fff;border-bottom:1px solid var(--line)}
+.li-ph img{width:100%;height:100%;object-fit:contain;display:block}
+.li-body{display:flex;flex-direction:column;gap:8px;padding:10px}
+.li-body .f input{min-height:36px;padding:6px 10px;font-size:14px}
+.li-body .f span{font-size:12px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.opt input{margin-top:4px}
+.opt span{display:flex;flex-direction:column;gap:2px}
+.opt small{font-size:12px;color:var(--muted)}
+@media (max-width:900px){.side{position:static;max-width:none;flex-basis:100%}}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 </style>
 </head>
 <body>
@@ -172,6 +196,9 @@ main#editor{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:
   <div class="layout">
     <aside class="side" aria-label="Sections">
       <button type="button" class="nav-item" id="nav-page" data-sel="page"><span class="ph0"></span><span class="wl-text"><span class="wl-title">Page photos</span><span class="wl-sub">Hero and studio photo</span></span></button>
+      <button type="button" class="nav-item" id="nav-fields" data-sel="fields"><span class="ph0 ic0" aria-hidden="true">▦</span><span class="wl-text"><span class="wl-title">Home fields</span><span class="wl-sub">Architecture, Interior, Landscaping</span></span></button>
+      <button type="button" class="nav-item" id="nav-contact" data-sel="contact"><span class="ph0 ic0" aria-hidden="true">@</span><span class="wl-text"><span class="wl-title">Contact details</span><span class="wl-sub">Email, phones, Instagram</span></span></button>
+      <button type="button" class="nav-item" id="nav-careers" data-sel="careers"><span class="ph0 ic0" aria-hidden="true">✦</span><span class="wl-text"><span class="wl-title">Careers &amp; interns</span><span class="wl-sub">Job tab and internship status</span></span></button>
       <h3>Works</h3>
       <ol class="wl" id="work-list"></ol>
       <button type="button" class="btn" id="add-work" style="margin-top:6px">+ Add a work</button>
