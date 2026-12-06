@@ -398,7 +398,7 @@
         "architecture"
       ],
       "featured": true,
-      "ratio": "landscape",
+      "ratio": "portrait",
       "fit": "fill"
     },
     {
@@ -529,8 +529,8 @@
       "internship": "hidden",
       "internDuration": "",
       "message": "",
-      "hiringOn": false,
-      "hiringRoles": "Interior Designer "
+      "hiringOn": true,
+      "hiringRoles": "Project Manager"
     },
     "maintenance": {
       "on": false,
