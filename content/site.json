@@ -529,11 +529,11 @@
       "internship": "hidden",
       "internDuration": "",
       "message": "",
-      "hiringOn": true,
+      "hiringOn": false,
       "hiringRoles": "Project Manager"
     },
     "maintenance": {
-      "on": true,
+      "on": false,
       "message": "",
       "until": ""
     }
