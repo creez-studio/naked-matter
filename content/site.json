@@ -533,7 +533,7 @@
       "hiringRoles": "Interior Designer "
     },
     "maintenance": {
-      "on": false,
+      "on": true,
       "message": "",
       "until": ""
     }
