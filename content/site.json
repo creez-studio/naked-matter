@@ -533,7 +533,7 @@
       "hiringRoles": "Project Manager"
     },
     "maintenance": {
-      "on": false,
+      "on": true,
       "message": "",
       "until": ""
     }
